@@ -1,0 +1,35 @@
+# 科技日报 — Cloudflare Worker 配置
+# 部署前：把 database_id 换成 `wrangler d1 create tech-daily` 输出的 id。
+name = "tech-daily"
+main = "src/index.ts"
+compatibility_date = "2025-10-01"
+compatibility_flags = ["nodejs_compat"]
+
+# 同一个 Worker 顺带托管落地页（../site）。/api/* 与 /unsubscribe 先进 Worker，其余走静态资源。
+[assets]
+directory = "../site"
+run_worker_first = ["/api/*", "/unsubscribe"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "tech-daily"
+database_id = "00000000-0000-0000-0000-000000000000"   # ← 替换
+
+[triggers]
+crons = ["30 12 * * *"]   # 每天 12:30 UTC = 北京 20:30 / 美西 04:30(冬令)
+
+[vars]
+# 发件人。Resend 验证的域名必须和这里一致（建议子域 daily.imjane.top）。
+FROM_EMAIL = "科技日报 <daily@daily.imjane.top>"
+# 邮件里链接指向的站点根地址（落地页 / 退订 / 最新一期）。
+SITE_URL = "https://daily.imjane.top"
+# 允许跨域调用 /api 的来源（落地页若单独部署在 GitHub Pages 需填那个域名；多个用逗号分隔）。
+ALLOWED_ORIGINS = "https://daily.imjane.top,https://imjane.top"
+# 生成日报的模型
+MODEL = "claude-sonnet-5-5"
+
+# 机密用 `wrangler secret put <NAME>`，不要写进本文件：
+#   RESEND_API_KEY      Resend API key
+#   ANTHROPIC_API_KEY   Claude API key
+#   ADMIN_TOKEN         手动触发生成 / 查看统计用的口令（随便生成一串长随机字符串）
+# 本地开发写在 .dev.vars（已 gitignore），见 .dev.vars.example
