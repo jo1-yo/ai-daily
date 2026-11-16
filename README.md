@@ -44,7 +44,13 @@ npm run db:init:local                 # 建本地 D1 表
 npm run dev                           # http://localhost:8787
 ```
 
-- 打开 http://localhost:8787 走一遍订阅（验证码看终端或浏览器 console）。
+- 打开 http://localhost:8787，用 `yz5464@barnard.edu` 走一遍订阅（验证码看终端或浏览器 console）。或用 curl：
+
+  ```bash
+  curl -X POST localhost:8787/api/subscribe -H 'Content-Type: application/json' -d '{"email":"yz5464@barnard.edu"}'
+  # 响应里的 dev_code 填到下一步
+  curl -X POST localhost:8787/api/verify -H 'Content-Type: application/json' -d '{"email":"yz5464@barnard.edu","code":"123456"}'
+  ```
 - 预览模板：`curl -X POST localhost:8787/api/admin/seed-sample -H 'Authorization: Bearer dev-admin-token'`，然后打开 `/api/latest`。
 - 真跑一次生成（会花钱，约几美金/期）：把 `.dev.vars` 里 `ANTHROPIC_API_KEY` 换成真 key，`curl -X POST 'localhost:8787/api/admin/generate?send=0' -H 'Authorization: Bearer dev-admin-token'`。
 - 触发 cron：`curl 'localhost:8787/__scheduled?cron=30+12+*+*+*'`。
@@ -104,7 +110,7 @@ Worker 会同时托管 `site/` 的落地页和 API，默认地址 `https://tech-
 
 ```bash
 curl https://daily.imjane.top/api/health
-# 自己订阅一次，收验证码、验证
+# 用 yz5464@barnard.edu 订阅一次（第一个真实订阅者），收验证码、验证
 # 手动跑第一期（先只生成不发，看 /api/latest）
 curl -X POST 'https://daily.imjane.top/api/admin/generate?send=0' -H "Authorization: Bearer $ADMIN_TOKEN"
 # 满意后发给已验证订阅者
