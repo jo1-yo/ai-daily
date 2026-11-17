@@ -2,7 +2,10 @@ import type { Env, Digest, SubscriberRow, IssueRow } from './types';
 import { allow, sweep } from './ratelimit';
 import { sendOne, sendBatch, verificationEmail, BATCH_SIZE } from './email';
 import { renderDigestBody, renderEmail, renderText, renderPage, renderWebIssue, simplePage, esc } from './render';
-import { generateDigest, beijingDate } from './digest';
+import { generateDigest, translateDigest, estimateCostUSD, beijingDate } from './digest';
+
+/** Language the daily web-search pass is written in; the other languages are rewritten from it. */
+const RESEARCH_LANG: Lang = 'en';
 import { sampleDigest } from './sample';
 import { LANGS, normalizeLang, t, type Lang } from './i18n';
 
@@ -225,19 +228,57 @@ async function generateAndSend(env: Env, opts: { force?: boolean; send?: boolean
   const langs = opts.langs ?? LANGS;
   const result: Record<string, unknown> = { issue_date: ymd };
 
-  for (const lang of langs) {
-    let issue = await env.DB.prepare('SELECT * FROM issues WHERE issue_date = ? AND lang = ?').bind(ymd, lang).first<IssueRow>();
-    if (!issue || opts.force) {
+  const getIssue = (lang: Lang) => env.DB.prepare('SELECT * FROM issues WHERE issue_date = ? AND lang = ?').bind(ymd, lang).first<IssueRow>();
+  const errMsg = (e: unknown) => String(e instanceof Error ? e.message : e);
+
+  // Generation: one web-search pass in RESEARCH_LANG, then a cheap no-search rewrite for every other language.
+  // The research issue is reused when it already exists today, unless it was requested with force.
+  const toGenerate: Lang[] = [];
+  for (const lang of langs) if (opts.force || !(await getIssue(lang))) toGenerate.push(lang);
+  if (toGenerate.length) {
+    let base: Digest | null = null;
+    const existing = await getIssue(RESEARCH_LANG);
+    if (existing && !(opts.force && langs.includes(RESEARCH_LANG))) {
+      base = JSON.parse(existing.content_json) as Digest;
+    } else {
       const t0 = Date.now();
       try {
-        const { digest, usage } = await generateDigest(env, lang);
-        issue = await upsertIssue(env, digest, { model: env.MODEL, ...usage });
-        console.log(`generated ${ymd}/${lang} in ${Math.round((Date.now() - t0) / 1000)}s`, usage);
+        const { digest, usage } = await generateDigest(env, RESEARCH_LANG);
+        await upsertIssue(env, digest, {
+          model: env.MODEL,
+          input_tokens: usage.input_tokens + usage.cache_read_tokens + usage.cache_write_tokens,
+          output_tokens: usage.output_tokens,
+          search_count: usage.search_count,
+        });
+        console.log(`researched ${ymd}/${RESEARCH_LANG} in ${Math.round((Date.now() - t0) / 1000)}s, ~$${estimateCostUSD(usage)}`, usage);
+        base = digest;
       } catch (e) {
-        console.error(`generate ${ymd}/${lang} failed`, e);
-        result[lang] = { error: String(e instanceof Error ? e.message : e) };
-        continue; // one language failing must not block the other
+        console.error(`research ${ymd}/${RESEARCH_LANG} failed`, e);
+        for (const lang of toGenerate) result[lang] = { error: errMsg(e) };
       }
+    }
+    if (base) {
+      for (const lang of toGenerate) {
+        if (lang === RESEARCH_LANG) continue;
+        const t0 = Date.now();
+        try {
+          const { digest, usage } = await translateDigest(env, base, lang);
+          await upsertIssue(env, digest, { model: env.MODEL, input_tokens: usage.input_tokens, output_tokens: usage.output_tokens, search_count: 0 });
+          console.log(`rewrote ${ymd}/${lang} in ${Math.round((Date.now() - t0) / 1000)}s, ~$${estimateCostUSD(usage)}`, usage);
+        } catch (e) {
+          console.error(`rewrite ${ymd}/${lang} failed`, e);
+          result[lang] = { error: errMsg(e) };
+        }
+      }
+    }
+  }
+
+  for (const lang of langs) {
+    if (result[lang]) continue; // generation failed for this language
+    const issue = await getIssue(lang);
+    if (!issue) {
+      result[lang] = { error: 'no issue for today' };
+      continue;
     }
 
     if (opts.send === false) {

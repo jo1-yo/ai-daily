@@ -138,3 +138,29 @@ When done, output **only one JSON object** (no Markdown fences, no other text) w
 
 Strict: valid JSON; every source_url must come from a page you actually found; sections in the order above.`;
 }
+
+/** Prompt for turning an already-researched digest (JSON) into the other language. No searching. */
+export function buildTranslatePrompt(to: Lang, digestJson: string): string {
+  if (to === 'zh') {
+    return `下面是今天已经核实过的 AI 日报 JSON（英文）。请把它改写成简体中文版，给中文读者看。
+
+要求：
+- 条目、顺序、栏目一一对应，不增不删。栏目名（heading）已经是中文，原样保留。
+- source_url、source_date、try_url 原样保留，一个字符都不要改。
+- title、intro、summary、takeaway 用自然的中文重写，不要逐字硬译。标题不超过 30 字，条目标题不超过 40 字。
+- 公司、产品、人名保留常用写法（如 OpenAI、Qwen、可灵、DeepSeek）；中国公司用中文名。
+- 只输出一个 JSON 对象，结构与输入相同，不要 Markdown 代码块，不要其他文字。
+
+${digestJson}`;
+  }
+  return `Below is today's verified AI Daily digest as JSON, written in Chinese. Rewrite it in English for English-speaking readers.
+
+Rules:
+- Same items, same order, same sections; add or drop nothing. Section headings are already in English; keep them as they are.
+- Copy source_url, source_date and try_url exactly.
+- Rewrite title, intro, summary and takeaway in natural English, not word for word. Headline under 12 words, item titles under 14 words.
+- Use the common English names of Chinese companies and products (Kimi, Qwen, Kling, ByteDance).
+- Output only one JSON object with the same shape as the input. No Markdown fences, no other text.
+
+${digestJson}`;
+}

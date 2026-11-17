@@ -1,6 +1,6 @@
 import Anthropic from '@anthropic-ai/sdk';
 import type { Env, Digest, DigestSection } from './types';
-import { SYSTEM_PROMPT, SECTIONS, buildUserPrompt } from './prompt';
+import { SYSTEM_PROMPT, SECTIONS, buildUserPrompt, buildTranslatePrompt } from './prompt';
 import { t, type Lang } from './i18n';
 
 const MAX_SEARCHES = 40;
@@ -14,10 +14,40 @@ export function beijingDate(now = new Date()): { ymd: string; label: Record<Lang
   return { ymd, label: { en: bj.toLocaleDateString('en-US', opts), zh: bj.toLocaleDateString('zh-CN', opts) } };
 }
 
+export interface Usage {
+  input_tokens: number; // uncached input
+  cache_read_tokens: number;
+  cache_write_tokens: number;
+  output_tokens: number;
+  search_count: number;
+}
+
 export interface GenerateResult {
   digest: Digest;
-  usage: { input_tokens: number; output_tokens: number; search_count: number };
+  usage: Usage;
   raw: string;
+}
+
+/** Rough list-price cost in USD at Claude Sonnet 5.5 rates ($2 in, $2.50 cache write, $0.10 cache read, $10 out per 1M; $10 per 1,000 searches). For logs only. */
+export function estimateCostUSD(u: Usage): number {
+  const usd = (u.input_tokens * 2 + u.cache_write_tokens * 2.5 + u.cache_read_tokens * 0.1 + u.output_tokens * 10) / 1e6 + u.search_count * 0.01;
+  return Math.round(usd * 100) / 100;
+}
+
+function addUsage(u: Usage, m: Anthropic.Beta.Messages.BetaUsage): void {
+  u.input_tokens += m.input_tokens;
+  u.cache_read_tokens += m.cache_read_input_tokens ?? 0;
+  u.cache_write_tokens += m.cache_creation_input_tokens ?? 0;
+  u.output_tokens += m.output_tokens;
+  u.search_count += m.server_tool_use?.web_search_requests ?? 0;
+}
+
+function textOf(msg: Anthropic.Beta.Messages.BetaMessage): string {
+  return msg.content
+    .filter((b): b is Anthropic.Beta.Messages.BetaTextBlock => b.type === 'text')
+    .map((b) => b.text)
+    .join('\n')
+    .trim();
 }
 
 /**
@@ -31,9 +61,7 @@ export async function generateDigest(env: Env, lang: Lang): Promise<GenerateResu
   const messages: Anthropic.Beta.Messages.BetaMessageParam[] = [{ role: 'user', content: buildUserPrompt(lang, label[lang]) }];
   const tools: Anthropic.Beta.Messages.BetaToolUnion[] = [{ type: 'web_search_20260209', name: 'web_search', max_uses: MAX_SEARCHES }];
 
-  let input_tokens = 0;
-  let output_tokens = 0;
-  let search_count = 0;
+  const usage: Usage = { input_tokens: 0, cache_read_tokens: 0, cache_write_tokens: 0, output_tokens: 0, search_count: 0 };
   let final: Anthropic.Beta.Messages.BetaMessage | null = null;
 
   for (let i = 0; i <= MAX_CONTINUATIONS; i++) {
@@ -43,14 +71,15 @@ export async function generateDigest(env: Env, lang: Lang): Promise<GenerateResu
       system: SYSTEM_PROMPT[lang],
       messages,
       tools,
+      // Top-level caching: the server also writes a cache point after each batch of search results,
+      // so later turns of the search loop (and pause_turn continuations) read earlier results at 5% of the input price.
+      cache_control: { type: 'ephemeral' },
       // 安全分类器误拒时自动换模型重跑（参见 Anthropic 文档 refusals-and-fallback）
       betas: ['server-side-fallback-2026-07-01'],
       fallbacks: 'default',
     });
     const msg = await stream.finalMessage();
-    input_tokens += msg.usage.input_tokens;
-    output_tokens += msg.usage.output_tokens;
-    search_count += msg.usage.server_tool_use?.web_search_requests ?? 0;
+    addUsage(usage, msg.usage);
 
     if (msg.stop_reason === 'pause_turn') {
       // 服务端搜索循环暂停：把 assistant 内容原样追加，再次请求即自动续跑
@@ -65,14 +94,36 @@ export async function generateDigest(env: Env, lang: Lang): Promise<GenerateResu
   }
   if (!final) throw new Error('digest generation did not finish (too many pause_turn continuations)');
 
-  const text = final.content
-    .filter((b): b is Anthropic.Beta.Messages.BetaTextBlock => b.type === 'text')
-    .map((b) => b.text)
-    .join('\n')
-    .trim();
-
+  const text = textOf(final);
   const digest = parseDigest(text, ymd, lang);
-  return { digest, usage: { input_tokens, output_tokens, search_count }, raw: text };
+  return { digest, usage, raw: text };
+}
+
+/**
+ * Rewrite an already-researched digest in another language with one call and no tools.
+ * Costs a few cents instead of a second full search pass. Section headings are mapped in code by position.
+ */
+export async function translateDigest(env: Env, src: Digest, to: Lang): Promise<GenerateResult> {
+  const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY, maxRetries: 2, timeout: 10 * 60 * 1000 });
+  const headingMap = new Map(SECTIONS[src.lang].map((h, i) => [h, SECTIONS[to][i]]));
+  const input = { ...src, lang: to, sections: src.sections.map((s) => ({ ...s, heading: headingMap.get(s.heading) ?? s.heading })) };
+
+  const msg = await client.beta.messages
+    .stream({
+      model: env.MODEL || 'claude-sonnet-5-5',
+      max_tokens: 32000,
+      system: SYSTEM_PROMPT[to],
+      messages: [{ role: 'user', content: buildTranslatePrompt(to, JSON.stringify(input)) }],
+      betas: ['server-side-fallback-2026-07-01'],
+      fallbacks: 'default',
+    })
+    .finalMessage();
+  if (msg.stop_reason === 'refusal') throw new Error(`model refused: ${msg.stop_details?.category ?? 'unknown'}`);
+
+  const usage: Usage = { input_tokens: 0, cache_read_tokens: 0, cache_write_tokens: 0, output_tokens: 0, search_count: 0 };
+  addUsage(usage, msg.usage);
+  const text = textOf(msg);
+  return { digest: parseDigest(text, src.date, to), usage, raw: text };
 }
 
 /** 宽松解析模型输出的 JSON；解析失败时把原文作为单条目保存，不丢当天内容。 */
