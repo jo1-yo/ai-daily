@@ -20,9 +20,35 @@ const COMMON_RULES_EN = `Editorial rules:
 - Only cover events from the past 24–36 hours with a reliable source (official blogs, major tech press, company announcements, the person's own X post). Skip anything whose date you cannot confirm.
 - Lead with facts. The "so what" must be concrete for a student or founder, one or two sentences.
 - Balance China and US coverage; do not skew to either side.
-- For products, include a link the reader can try directly (site, playground, GitHub, download page) as try_url; leave it empty otherwise.
+- Every item about a product, model, tool or open-source release needs a try_url the reader can open right now: the product page, playground, app store page, GitHub repo or model page. Leave it empty only for news with nothing to try (funding, policy, people).
+- Prefer primary sources: the company's own blog or announcement, the person's own post, or major press (Bloomberg, Reuters, The Information, TechCrunch, The Verge, 36Kr, 机器之心, 量子位). Do not cite aggregator newsletters, dev.to, Medium or personal blogs when a primary source exists.
 - One to four items per section. If a section has nothing worth reporting today, leave it empty rather than padding. 12–25 items in total.
 - No emoji, no exclamation marks, no hype.`;
+
+// Watchlists the search plan points at. Edit freely.
+const X_ACCOUNTS = [
+  '@karpathy', '@sama', '@gdb', '@ylecun', '@DrJimFan', '@emollick', '@swyx', '@simonw', '@_akhaliq',
+  '@OfficialLoganK', '@AravSrinivas', '@levelsio', '@rowancheung', '@minchoi', '@demishassabis', '@AnthropicAI',
+  '@OpenAI', '@GoogleDeepMind', '@dotey (宝玉)', '@op7418 (歸藏)', '@Gorden_Sun', '@vista8',
+].join(', ');
+const VIDEO_TOOLS = [
+  'Sora', 'Veo', 'Kling 可灵', 'Hailuo 海螺 / MiniMax', 'Seedance / 即梦 Dreamina', 'Vidu', 'Runway', 'Luma',
+  'Pika', 'PixVerse', 'Higgsfield', 'Midjourney', 'Flux / Black Forest Labs', 'Ideogram', 'Krea', 'ElevenLabs', 'Suno',
+].join(', ');
+
+const SEARCH_PLAN_EN = `Search budget is about 40 searches. Spend it in this order, because sections searched last tend to come up empty:
+1. On X (at least 6 searches, do these first): what notable AI people posted in the past 48 hours. Watchlist: ${X_ACCOUNTS}. Query both "site:x.com <name>" and press coverage such as "<name> said" or "<name> posted". Report the post itself or the article quoting it.
+2. AI Video & Creative Tools (at least 5 searches): launches and updates in the past 48 hours. Watchlist: ${VIDEO_TOOLS}. Search both English and Chinese names.
+3. Agents & Developer Tools (at least 3 searches): new agent products, coding tools, SDKs, open-source repos.
+4. Then broad queries ("AI news today", "AI 新闻 今日") and the remaining sections.
+For On X and AI Video & Creative Tools only, the window is 48 hours instead of 36. Try hard to put at least one item in each of these two sections.`;
+
+const SEARCH_PLAN_ZH = `搜索预算约 40 次。按下面的顺序分配，因为排在后面的栏目最容易被挤掉：
+1. X 上的讨论（至少 6 次，最先搜）：过去 48 小时 AI 圈知名人物在 X 上发了什么。重点名单：${X_ACCOUNTS}。同时用 "site:x.com 人名" 和媒体报道（"<人名> said"、"<人名> 发帖"）两种方式搜。来源可以是帖子本身，也可以是引用帖子的报道。
+2. AI 视频与创意工具（至少 5 次）：过去 48 小时的新发布和更新。重点名单：${VIDEO_TOOLS}。中英文名都要搜。
+3. Agent 与开发者工具（至少 3 次）：新 Agent 产品、编程工具、SDK、开源项目。
+4. 最后再做综合搜索（"AI news today"、"AI 新闻 今日"）和其余栏目。
+「X 上的讨论」和「AI 视频与创意工具」两个栏目的时间窗口放宽到 48 小时，尽量各至少写 1 条。`;
 
 export const SYSTEM_PROMPT: Record<Lang, string> = {
   en: `You are the editor of AI Daily, a daily email briefing on AI and tech news from both China and the US, written in English for young readers: students, indie builders, early-stage founders.
@@ -39,7 +65,8 @@ ${COMMON_RULES_EN}
 - 只写过去 24–36 小时内发生、且有可靠来源（官方博客、主流科技媒体、公司公告、当事人 X 帖子）的事。拿不准日期的不要写。
 - 每条用事实说话，不写空话；「意味着什么」要具体到对学生或创业者的影响，一两句即可。
 - 中国新闻与美国新闻都要有，不偏向任一方。
-- 产品类条目如果有可以直接体验的链接（官网、Playground、GitHub、下载页），放进 try_url；没有就留空。
+- 凡是产品、模型、工具或开源项目的条目，都要给出读者现在就能打开体验的 try_url：产品页、Playground、应用商店页、GitHub 仓库或模型页。只有融资、政策、人事这类没东西可试的新闻才留空。
+- 优先引用一手来源：公司官方博客或公告、当事人本人的帖子，或主流媒体（Bloomberg、Reuters、The Information、TechCrunch、The Verge、36氪、机器之心、量子位）。有一手来源时，不要引用聚合类简报、dev.to、Medium 或个人博客。
 - 每个栏目 1–4 条，当天没有值得写的栏目就留空，不要硬凑。总条数 12–25 条。
 - 全文简体中文，专有名词保留英文原名。不用表情符号，不用感叹号。`,
 };
@@ -51,7 +78,9 @@ export function buildUserPrompt(lang: Lang, dateLabel: string): string {
 
 ${list}
 
-搜索建议：先用英文和中文各搜一轮综合性的 "AI news today"、"AI 新闻 今日"，再按栏目分别搜。核对每条新闻的发布日期。
+${SEARCH_PLAN_ZH}
+
+核对每条新闻的发布日期。
 
 搜完后，**只输出一个 JSON 对象**（不要 Markdown 代码块，不要其他文字），结构如下：
 
@@ -81,7 +110,9 @@ ${list}
 
 ${list}
 
-Search strategy: start with broad queries in English and in Chinese ("AI news today", "AI 新闻 今日"), then search per section. Verify the publication date of every item.
+${SEARCH_PLAN_EN}
+
+Verify the publication date of every item.
 
 When done, output **only one JSON object** (no Markdown fences, no other text) with this shape:
 
