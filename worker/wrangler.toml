@@ -27,6 +27,8 @@ SITE_URL = "https://daily.imjane.top"
 ALLOWED_ORIGINS = "https://daily.imjane.top,https://imjane.top"
 # 生成日报的模型
 MODEL = "claude-sonnet-5-5"
+# 运营通知（cron 失败告警等）收件人。个人项目，用个人 / 学校邮箱。
+ALERT_EMAIL = "yz5464@barnard.edu"
 
 # 机密用 `wrangler secret put <NAME>`，不要写进本文件：
 #   RESEND_API_KEY      Resend API key

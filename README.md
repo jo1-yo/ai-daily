@@ -32,6 +32,8 @@ tech-daily/
 | GET | `/api/admin/stats` | 订阅数 / 最近 14 期统计 |
 | cron | 每天 12:30 UTC | = 北京 20:30 / 美西 04:30（冬令）。改 `wrangler.toml` 的 `crons` |
 
+运营通知：cron 生成或群发失败时，会发一封告警到 `wrangler.toml` 的 `ALERT_EMAIL`（默认 `yz5464@barnard.edu`）。
+
 限流：每 IP 每小时 10 次 subscribe、30 次 verify；每邮箱每小时 3 次 subscribe、10 分钟 10 次 verify；验证码错 5 次作废。
 
 ## 本地跑
@@ -79,7 +81,7 @@ npm run db:init:remote
 2. Resend 会给 3 条 DNS 记录，到 Cloudflare DNS（imjane.top 所在账号）里添加：
    - **DKIM**：`TXT  resend._domainkey.daily  →  p=MIGf...`
    - **SPF**：`TXT  send.daily  →  v=spf1 include:amazonses.com ~all` 和 `MX  send.daily  →  feedback-smtp.<region>.amazonses.com`（按 Resend 页面给的值）
-   - 建议再加 **DMARC**：`TXT  _dmarc.daily  →  v=DMARC1; p=none; rua=mailto:你的邮箱`
+   - 建议再加 **DMARC**：`TXT  _dmarc.daily  →  v=DMARC1; p=none; rua=mailto:yz5464@barnard.edu`
    - Cloudflare 里这些记录的代理（橙云）要关掉（DNS only）。
 3. 回 Resend 点 Verify，通常几分钟内通过。
 4. API Keys → Create → 权限 Sending access，记下 key。
@@ -133,6 +135,10 @@ cron 已在 `wrangler.toml` 里，deploy 后自动生效；Dashboard → Workers
 3. **打开率**：Resend 开启 open tracking（Domains 设置里），健康的 newsletter 打开率 40%+；低于 25% 说明标题或时间不对。
 4. **前 100 个读者**：在 X / 小红书发「我用 Claude 每天自动写一份中美 AI 日报，订阅免费」+ 一期截图；小红书用「大学生 / 创业者每天 5 分钟看懂 AI」切入。目标是看有没有人主动转发，而不是数量。
 5. **退订率**：前两周退订 > 5% 就是内容问题，回到第 1 步。
+
+## 账号归属
+
+这是个人项目。Cloudflare / Resend / Anthropic 三个账号都用个人邮箱注册（学校邮箱 `yz5464@barnard.edu` 或个人 Gmail），不要绑公司账号或公司邮箱；代码和配置里不出现公司域名。
 
 ## 已知限制 / 未做
 

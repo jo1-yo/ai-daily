@@ -5,6 +5,7 @@ export interface Env {
   SITE_URL: string;
   ALLOWED_ORIGINS: string;
   MODEL: string;
+  ALERT_EMAIL?: string;
   RESEND_API_KEY: string;
   ANTHROPIC_API_KEY: string;
   ADMIN_TOKEN?: string;

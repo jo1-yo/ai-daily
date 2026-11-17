@@ -1,7 +1,7 @@
 import type { Env, Digest, SubscriberRow, IssueRow } from './types';
 import { allow, sweep } from './ratelimit';
 import { sendOne, sendBatch, verificationEmail, BATCH_SIZE } from './email';
-import { renderDigestBody, renderEmail, renderText, renderPage, simplePage } from './render';
+import { renderDigestBody, renderEmail, renderText, renderPage, simplePage, esc } from './render';
 import { generateDigest, beijingDate } from './digest';
 import { sampleDigest } from './sample';
 
@@ -257,6 +257,21 @@ async function handleAdminStats(req: Request, env: Env): Promise<Response> {
   return json(req, env, { ok: true, subscribers: Object.fromEntries((counts.results ?? []).map((r) => [r.status, r.n])), issues: issues.results });
 }
 
+/** 运营告警：发到 ALERT_EMAIL（wrangler.toml）。发不出去只记日志，不再抛错。 */
+async function sendAlert(env: Env, subject: string, detail: string): Promise<void> {
+  if (!env.ALERT_EMAIL) return;
+  try {
+    await sendOne(env, {
+      to: [env.ALERT_EMAIL],
+      subject: `[科技日报] ${subject}`,
+      text: `${new Date().toISOString()}\n\n${detail}\n\n查看日志：npx wrangler tail`,
+      html: `<pre style="font:13px/1.5 ui-monospace,Menlo,monospace;white-space:pre-wrap">${esc(detail)}</pre><p>查看日志：<code>npx wrangler tail</code></p>`,
+    });
+  } catch (err) {
+    console.error('alert send failed', err);
+  }
+}
+
 // ---------- 入口 ----------
 
 export default {
@@ -315,6 +330,7 @@ export default {
           console.log('cron done', r);
         } catch (e) {
           console.error('cron failed', e);
+          await sendAlert(env, 'cron 失败', String(e instanceof Error ? e.stack ?? e.message : e));
         }
       })(),
     );
