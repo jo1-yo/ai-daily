@@ -1,4 +1,4 @@
--- Tech Daily D1 schema。幂等，可重复执行。
+-- AI Daily D1 schema。幂等，可重复执行。
 -- 已经用旧版 schema 建过库的，改跑 migrations/0001_lang.sql。
 
 CREATE TABLE IF NOT EXISTS subscribers (

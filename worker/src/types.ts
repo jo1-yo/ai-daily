@@ -54,6 +54,7 @@ export interface IssueRow {
   title: string;
   content_json: string;
   html: string;
+  model: string | null;
   created_at: number;
   sent_at: number | null;
   sent_count: number;

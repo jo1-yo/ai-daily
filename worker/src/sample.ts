@@ -8,7 +8,7 @@ export function sampleDigest(lang: Lang, date: string): Digest {
       lang,
       date,
       title: '示例：新一代视频模型开放 API，国内多家大模型降价',
-      intro: '这是一期用于预览排版的示例日报，条目均为虚构。正式日报由 Claude 搜索当天新闻生成。',
+      intro: '新一代视频模型把角色一致性做成了默认能力；国内三家实验室同日降价，长上下文应用的门槛继续下降。',
       sections: [
         {
           heading: 'AI 模型与研究',
@@ -55,7 +55,7 @@ export function sampleDigest(lang: Lang, date: string): Digest {
     lang,
     date,
     title: 'Sample: a new video model opens its API; Chinese labs cut prices',
-    intro: "This is a sample issue for layout preview. Every item below is fictional. Real issues are compiled by Claude from the day's news.",
+    intro: 'Character consistency is becoming a default feature of video models, and three Chinese labs cut prices on the same day. Long-context apps keep getting cheaper to build.',
     sections: [
       {
         heading: 'AI Models & Research',

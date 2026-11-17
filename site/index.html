@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Tech Daily</title>
+<title>AI Daily</title>
 <meta name="description" content="One email a day: what every frontier AI lab is doing. OpenAI to DeepSeek, US and China, five minutes. Free, in English or Chinese.">
-<meta property="og:title" content="Tech Daily">
+<meta property="og:title" content="AI Daily">
 <meta property="og:description" content="One email a day: what every frontier AI lab is doing.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28' fill='none' stroke='%231d1d1f' stroke-width='2'%3E%3Ccircle cx='14' cy='14' r='10'/%3E%3Cpath d='M14 4a10 10 0 0 0 0 20z' fill='%231d1d1f' stroke='none'/%3E%3C/svg%3E">
 <style>
@@ -144,7 +144,7 @@
 <main>
   <section class="card" id="card" aria-live="polite">
     <div class="top">
-      <div class="brand"><svg class="mark" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="14" cy="14" r="10"/><path d="M14 4a10 10 0 0 0 0 20z" fill="currentColor" stroke="none"/></svg><strong data-i18n="brand">Tech Daily</strong></div>
+      <div class="brand"><svg class="mark" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="14" cy="14" r="10"/><path d="M14 4a10 10 0 0 0 0 20z" fill="currentColor" stroke="none"/></svg><strong data-i18n="brand">AI Daily</strong></div>
       <div class="seg" role="group" aria-label="Language">
         <button type="button" data-lang="en" aria-pressed="true">English</button>
         <button type="button" data-lang="zh" aria-pressed="false">中文</button>
@@ -221,7 +221,7 @@
 
   const COPY = {
     en: {
-      brand: 'Tech Daily',
+      brand: 'AI Daily',
       headline: 'One email a day: what every frontier AI lab is doing.',
       sub: 'OpenAI to DeepSeek. US and China. Five minutes.',
       f1: 'Daily at 7:30am ET', f2: 'Frontier labs in the US and China', f3: 'A "so what" on every item',
@@ -238,7 +238,7 @@
       generic: 'Something went wrong. Try again.',
     },
     zh: {
-      brand: '科技日报',
+      brand: 'AI 日报',
       headline: '每天一封邮件，看完所有 frontier AI 公司在干什么。',
       sub: '从 OpenAI 到 DeepSeek，中美两地，五分钟。',
       f1: '每天北京时间 20:30 送达', f2: '中美 frontier labs 的最新进展', f3: '每条都有「意味着什么」',
@@ -285,6 +285,10 @@
   try { const saved = localStorage.getItem('td_lang'); if (!params.get('lang') && (saved === 'en' || saved === 'zh')) lang = saved; } catch {}
   document.querySelectorAll('.seg button').forEach((b) => b.addEventListener('click', () => { lang = b.dataset.lang; applyLang(); }));
   applyLang();
+
+  // Arriving from the issue page's subscribe row: prefill the address and focus it
+  const prefill = (params.get('email') || '').trim();
+  if (prefill) { $('email').value = prefill; setTimeout(() => $('email').focus(), 50); }
 
   // --- card tilt: follows the pointer, like a physical tile; off on touch and reduced motion ---
   (() => {

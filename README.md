@@ -1,4 +1,4 @@
-# Tech Daily（科技日报）
+# AI Daily（AI 日报）
 
 每天早上一封英文邮件：中美 AI / 科技要闻 + "Why it matters" + "Try it"。任何人输入邮箱、收验证码即可订阅。
 
@@ -90,7 +90,7 @@ npm run db:init:remote
 3. 回 Resend 点 Verify，通常几分钟内通过。
 4. API Keys → Create → 权限 Sending access，记下 key。
 
-`wrangler.toml` 里 `FROM_EMAIL` 默认是 `Tech Daily <daily@daily.imjane.top>`，和验证的域名一致即可。
+`wrangler.toml` 里 `FROM_EMAIL` 默认是 `AI Daily <daily@daily.imjane.top>`，和验证的域名一致即可。
 
 ### 3. 机密
 

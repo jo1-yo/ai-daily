@@ -1,7 +1,7 @@
 import type { Env, Digest, SubscriberRow, IssueRow } from './types';
 import { allow, sweep } from './ratelimit';
 import { sendOne, sendBatch, verificationEmail, BATCH_SIZE } from './email';
-import { renderDigestBody, renderEmail, renderText, renderPage, simplePage, esc } from './render';
+import { renderDigestBody, renderEmail, renderText, renderPage, renderWebIssue, simplePage, esc } from './render';
 import { generateDigest, beijingDate } from './digest';
 import { sampleDigest } from './sample';
 import { LANGS, normalizeLang, t, type Lang } from './i18n';
@@ -199,8 +199,10 @@ async function handleLatest(req: Request, env: Env): Promise<Response> {
     if (!issue) return json(req, env, { ok: false, error: 'no issues yet' }, 404);
     return json(req, env, { ok: true, lang, issue_date: issue.issue_date, title: issue.title, digest: JSON.parse(issue.content_json) as Digest });
   }
-  if (!issue) return html(renderPage(lang, s.noIssuesTitle, `<h1 style="margin:0 0 10px;font-size:22px;font-weight:700;color:#1d1d1f">${esc(s.noIssuesTitle)}</h1><p style="margin:0;font-size:15px;color:#515154">${esc(s.noIssuesBody)}</p>`, env.SITE_URL, '/api/latest'), 404);
-  return html(renderPage(lang, issue.title, issue.html, env.SITE_URL, '/api/latest'), 200, { 'Cache-Control': 'public, max-age=300', Vary: 'Accept-Language' });
+  if (!issue) return html(renderPage(lang, s.noIssuesTitle, `<h1>${esc(s.noIssuesTitle)}</h1><p>${esc(s.noIssuesBody)}</p>`, env.SITE_URL, '/api/latest', 'simple'), 404);
+  const digest = JSON.parse(issue.content_json) as Digest;
+  const inner = renderWebIssue(digest, env.SITE_URL, { note: issue.model === 'sample' ? s.sampleNote : undefined });
+  return html(renderPage(lang, issue.title, inner, env.SITE_URL, '/api/latest'), 200, { 'Cache-Control': 'public, max-age=300', Vary: 'Accept-Language' });
 }
 
 // ---------- generate + send ----------
@@ -299,7 +301,7 @@ async function sendAlert(env: Env, subject: string, detail: string): Promise<voi
   try {
     await sendOne(env, {
       to: [env.ALERT_EMAIL],
-      subject: `[Tech Daily] ${subject}`,
+      subject: `[AI Daily] ${subject}`,
       text: `${new Date().toISOString()}\n\n${detail}\n\nLogs: npx wrangler tail`,
       html: `<pre style="font:13px/1.5 ui-monospace,Menlo,monospace;white-space:pre-wrap">${esc(detail)}</pre><p>Logs: <code>npx wrangler tail</code></p>`,
     });
