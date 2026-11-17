@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Logo candidates</title>
+<style>
+  body { margin: 0; padding: 32px 16px; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Helvetica, Arial, sans-serif; background: #f5f5f7; color: #1d1d1f; -webkit-font-smoothing: antialiased; }
+  h1 { font-size: 18px; font-weight: 600; margin: 0 0 4px; }
+  p { color: #6e6e73; font-size: 14px; margin: 0 0 24px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; max-width: 900px; }
+  .cand { border: 1px solid #d2d2d7; border-radius: 14px; overflow: hidden; }
+  .cand h2 { font-size: 13px; font-weight: 600; margin: 0; padding: 12px 16px; border-bottom: 1px solid #e8e8ed; }
+  .cand h2 span { color: #6e6e73; font-weight: 400; margin-left: 6px; }
+  .row { display: flex; align-items: center; gap: 10px; padding: 18px 16px; font-size: 15px; font-weight: 600; letter-spacing: -.01em; }
+  .light { background: #fff; color: #1d1d1f; }
+  .dark { background: #1c1c1e; color: #f5f5f7; }
+  .sizes { display: flex; align-items: center; gap: 14px; padding: 12px 16px; background: #fff; border-top: 1px solid #e8e8ed; color: #1d1d1f; }
+  svg { display: block; flex: none; }
+  .rec { color: #0071e3; }
+</style>
+</head>
+<body>
+<h1>Logo candidates</h1>
+<p>Single colour, inline SVG, 24–28px. Each shown on light and dark, then at 16 / 24 / 40px. <span class="rec">B is in the live page.</span></p>
+<div class="grid">
+
+  <div class="cand">
+    <h2>A · Sunrise <span>two half-circles on a line — "daily"</span></h2>
+    <div class="row light"><svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M5.5 18a8.5 8.5 0 0 1 17 0"/><path d="M3 18h22"/><path d="M14 4.5V7M6.3 8.3l1.8 1.8M21.7 8.3l-1.8 1.8"/></svg>Tech Daily</div>
+    <div class="row dark"><svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M5.5 18a8.5 8.5 0 0 1 17 0"/><path d="M3 18h22"/><path d="M14 4.5V7M6.3 8.3l1.8 1.8M21.7 8.3l-1.8 1.8"/></svg>科技日报</div>
+    <div class="sizes">
+      <svg width="16" height="16" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round"><path d="M5.5 18a8.5 8.5 0 0 1 17 0"/><path d="M3 18h22"/><path d="M14 4.5V7M6.3 8.3l1.8 1.8M21.7 8.3l-1.8 1.8"/></svg>
+      <svg width="24" height="24" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M5.5 18a8.5 8.5 0 0 1 17 0"/><path d="M3 18h22"/><path d="M14 4.5V7M6.3 8.3l1.8 1.8M21.7 8.3l-1.8 1.8"/></svg>
+      <svg width="40" height="40" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M5.5 18a8.5 8.5 0 0 1 17 0"/><path d="M3 18h22"/><path d="M14 4.5V7M6.3 8.3l1.8 1.8M21.7 8.3l-1.8 1.8"/></svg>
+    </div>
+  </div>
+
+  <div class="cand">
+    <h2>B · Hemispheres <span class="rec">recommended — east / west, one circle</span></h2>
+    <div class="row light"><svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="14" cy="14" r="10"/><path d="M14 4a10 10 0 0 0 0 20z" fill="currentColor" stroke="none"/></svg>Tech Daily</div>
+    <div class="row dark"><svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="14" cy="14" r="10"/><path d="M14 4a10 10 0 0 0 0 20z" fill="currentColor" stroke="none"/></svg>科技日报</div>
+    <div class="sizes">
+      <svg width="16" height="16" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.25"><circle cx="14" cy="14" r="10"/><path d="M14 4a10 10 0 0 0 0 20z" fill="currentColor" stroke="none"/></svg>
+      <svg width="24" height="24" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="14" cy="14" r="10"/><path d="M14 4a10 10 0 0 0 0 20z" fill="currentColor" stroke="none"/></svg>
+      <svg width="40" height="40" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="14" cy="14" r="10"/><path d="M14 4a10 10 0 0 0 0 20z" fill="currentColor" stroke="none"/></svg>
+    </div>
+  </div>
+
+  <div class="cand">
+    <h2>C · Meridian <span>circle crossed by one thin line — a signal across the Pacific</span></h2>
+    <div class="row light"><svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><circle cx="14" cy="14" r="10"/><path d="M1.5 14h25"/><circle cx="14" cy="14" r="2.25" fill="currentColor" stroke="none"/></svg>Tech Daily</div>
+    <div class="row dark"><svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><circle cx="14" cy="14" r="10"/><path d="M1.5 14h25"/><circle cx="14" cy="14" r="2.25" fill="currentColor" stroke="none"/></svg>科技日报</div>
+    <div class="sizes">
+      <svg width="16" height="16" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round"><circle cx="14" cy="14" r="10"/><path d="M1.5 14h25"/><circle cx="14" cy="14" r="2.25" fill="currentColor" stroke="none"/></svg>
+      <svg width="24" height="24" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><circle cx="14" cy="14" r="10"/><path d="M1.5 14h25"/><circle cx="14" cy="14" r="2.25" fill="currentColor" stroke="none"/></svg>
+      <svg width="40" height="40" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="14" cy="14" r="10"/><path d="M1.5 14h25"/><circle cx="14" cy="14" r="2.25" fill="currentColor" stroke="none"/></svg>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

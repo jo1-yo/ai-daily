@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Tech Daily</title>
-<meta name="description" content="China and US AI, in five minutes a day. A free daily email, in English or Chinese.">
+<meta name="description" content="Every frontier lab, East and West, in five minutes. A free daily email, in English or Chinese.">
 <meta property="og:title" content="Tech Daily">
 <meta property="og:description" content="China and US AI, in five minutes a day.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231d1d1f'/%3E%3Ccircle cx='32' cy='32' r='9' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28' fill='none' stroke='%231d1d1f' stroke-width='2'%3E%3Ccircle cx='14' cy='14' r='10'/%3E%3Cpath d='M14 4a10 10 0 0 0 0 20z' fill='%231d1d1f' stroke='none'/%3E%3C/svg%3E">
 <style>
   :root {
     --bg: #f5f5f7; --card: #ffffff; --fg: #1d1d1f;
@@ -46,8 +46,7 @@
 
   .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 20px; }
   .brand { display: flex; align-items: center; gap: 10px; }
-  .mark { width: 28px; height: 28px; border-radius: 7px; background: var(--fg); position: relative; flex: none; }
-  .mark::after { content: ""; position: absolute; inset: 0; margin: auto; width: 9px; height: 9px; border-radius: 50%; background: var(--card); }
+  .mark { width: 26px; height: 26px; flex: none; color: var(--fg); display: block; }
   .brand strong { font-size: 15px; font-weight: 600; letter-spacing: -.01em; }
 
   .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
@@ -57,9 +56,13 @@
   h1 { font-size: 22px; line-height: 1.25; font-weight: 600; letter-spacing: -.02em; margin: 0 0 6px; }
   .sub { font-size: 15px; color: var(--secondary); margin: 0 0 18px; }
 
-  .features { list-style: none; margin: 0 0 20px; padding: 0; border-top: 1px solid var(--line-soft); }
+  .features { list-style: none; margin: 0 0 14px; padding: 0; border-top: 1px solid var(--line-soft); }
   .features li { display: flex; align-items: center; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--line-soft); font-size: 14px; }
   .features svg { width: 16px; height: 16px; flex: none; color: var(--secondary); }
+
+  .sources { margin: -6px 0 20px; }
+  .sources p { margin: 0 0 6px; font-size: 12.5px; line-height: 1.55; color: var(--tertiary); overflow-wrap: anywhere; }
+  .sources span { display: inline-block; min-width: 44px; margin-right: 6px; font-weight: 600; color: var(--secondary); }
 
   form { margin: 0; }
   label { display: block; font-size: 12px; color: var(--secondary); margin: 0 0 6px; }
@@ -93,8 +96,9 @@
   .done-list li { display: flex; justify-content: space-between; gap: 16px; padding: 11px 0; border-bottom: 1px solid var(--line-soft); font-size: 14px; }
   .done-list span:last-child { color: var(--secondary); text-align: right; }
 
+  .more { margin: 16px 0 0; font-size: 13px; }
   footer { text-align: center; font-size: 12px; color: var(--tertiary); padding-top: 18px; }
-  footer a { color: var(--tertiary); text-decoration: none; }
+  footer a { color: var(--secondary); text-decoration: none; }
 
   @media (max-width: 420px) {
     .card { max-width: none; padding: 20px 20px; border-radius: 12px; }
@@ -106,7 +110,7 @@
 <main>
   <section class="card" id="card" aria-live="polite">
     <div class="top">
-      <div class="brand"><span class="mark" aria-hidden="true"></span><strong data-i18n="brand">Tech Daily</strong></div>
+      <div class="brand"><svg class="mark" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="14" cy="14" r="10"/><path d="M14 4a10 10 0 0 0 0 20z" fill="currentColor" stroke="none"/></svg><strong data-i18n="brand">Tech Daily</strong></div>
       <div class="seg" role="group" aria-label="Language">
         <button type="button" data-lang="en" aria-pressed="true">English</button>
         <button type="button" data-lang="zh" aria-pressed="false">中文</button>
@@ -115,16 +119,21 @@
 
     <!-- Step 1: email -->
     <div class="step active" id="step-email">
-      <h1 data-i18n="headline">China + US AI, in five minutes a day.</h1>
+      <h1 data-i18n="headline">Every frontier lab, East and West, in five minutes.</h1>
       <p class="sub" data-i18n="sub">One email every morning. Here's what you get.</p>
       <ul class="features">
         <li><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6.25"/><path d="M8 4.5V8l2.5 1.5"/></svg><span data-i18n="f1">Daily at 7:30am ET</span></li>
-        <li><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6.25"/><path d="M1.75 8h12.5M8 1.75c2 2 2 10.5 0 12.5M8 1.75c-2 2-2 10.5 0 12.5"/></svg><span data-i18n="f2">China and US coverage</span></li>
+        <li><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6.25"/><path d="M1.75 8h12.5M8 1.75c2 2 2 10.5 0 12.5M8 1.75c-2 2-2 10.5 0 12.5"/></svg><span data-i18n="f2">Frontier labs in the US and China</span></li>
         <li><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12.5l10-9M3 3.5h10v10"/></svg><span data-i18n="f3">A "so what" on every item</span></li>
         <li><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 9.5l3-3M7 4.5l1.5-1.5a2.5 2.5 0 013.5 3.5L10.5 8M9 11.5L7.5 13a2.5 2.5 0 01-3.5-3.5L5.5 8"/></svg><span data-i18n="f4">Try-it links for new tools</span></li>
         <li><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="5.5" r="2.75"/><path d="M2.75 14a5.25 5.25 0 0110.5 0"/></svg><span data-i18n="f5">What top AI people on X are doing</span></li>
         <li><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3 3 7-7"/></svg><span data-i18n="f6">Free. One-click unsubscribe.</span></li>
       </ul>
+      <div class="sources">
+        <p><span data-i18n="srcLabs">Labs</span>OpenAI, Anthropic, Google DeepMind, Meta AI, xAI, Mistral · DeepSeek, Qwen (Alibaba), Kimi (Moonshot), ByteDance Seed, Zhipu, MiniMax, StepFun</p>
+        <p><span data-i18n="srcPress">Press</span>Bloomberg, The Information, TechCrunch, The Verge, Hacker News · 36氪, 晚点LatePost, 机器之心, 量子位</p>
+        <p><span data-i18n="srcX">On X</span>@karpathy, @sama, @gdb, @ylecun, @DrJimFan, @emollick, @swyx, @simonw, @_akhaliq, @OfficialLoganK, @dotey, @op7418</p>
+      </div>
       <form id="form-email" novalidate>
         <label for="email" data-i18n="emailLabel">Email</label>
         <div class="row">
@@ -133,6 +142,7 @@
         </div>
         <p class="note" id="note-email" data-i18n="emailNote">We'll send a 6-digit code to confirm.</p>
       </form>
+      <p class="more"><a class="link" id="footer-latest" href="/api/latest?lang=en" data-i18n="latest">Read the latest issue →</a></p>
     </div>
 
     <!-- Step 2: code -->
@@ -163,9 +173,7 @@
   </section>
 </main>
 <footer>
-  <a id="footer-latest" href="/api/latest?lang=en" data-i18n="latest">Latest issue</a>
-  &nbsp;·&nbsp;
-  <a href="https://imjane.top" rel="noopener">Jane Zhang</a>
+  <span data-i18n="creator">Creator:</span> <a href="https://imjane.top/" rel="noopener">Jane Zhang</a>
 </footer>
 
 <script>
@@ -177,9 +185,9 @@
   const COPY = {
     en: {
       brand: 'Tech Daily',
-      headline: 'China + US AI, in five minutes a day.',
+      headline: 'Every frontier lab, East and West, in five minutes.',
       sub: "One email every morning. Here's what you get.",
-      f1: 'Daily at 7:30am ET', f2: 'China and US coverage', f3: 'A "so what" on every item',
+      f1: 'Daily at 7:30am ET', f2: 'Frontier labs in the US and China', f3: 'A "so what" on every item',
       f4: 'Try-it links for new tools', f5: 'What top AI people on X are doing', f6: 'Free. One-click unsubscribe.',
       emailLabel: 'Email', subscribe: 'Subscribe', emailNote: "We'll send a 6-digit code to confirm.",
       invalidEmail: 'Enter a valid email address.', sending: 'Sending code…', already: 'This address is already subscribed.',
@@ -187,14 +195,15 @@
       codeNote: 'Expires in 10 minutes.', changeEmail: 'Use a different email', needCode: 'Enter the 6-digit code.', checking: 'Checking…',
       doneHeadline: "You're in.", doneSub: "Here's what happens next.",
       d1k: 'First issue', d1v: 'Tomorrow, 7:30am ET', d2k: 'Language', d3k: 'Unsubscribe', d3v: 'One click, any issue',
-      readLatest: 'Read the latest issue →', latest: 'Latest issue', langName: 'English',
+      readLatest: 'Read the latest issue →', latest: 'Read the latest issue →', langName: 'English',
+      creator: 'Creator:', srcLabs: 'Labs', srcPress: 'Press', srcX: 'On X',
       generic: 'Something went wrong. Try again.',
     },
     zh: {
       brand: '科技日报',
-      headline: '每天五分钟，看懂中美 AI。',
+      headline: '海内外 frontier AI labs 的每一步，五分钟看完。',
       sub: '每天早上一封邮件。你会收到：',
-      f1: '每天北京时间 20:30 送达', f2: '中国与美国两地动态', f3: '每条都有「意味着什么」',
+      f1: '每天北京时间 20:30 送达', f2: '中美 frontier labs 的最新进展', f3: '每条都有「意味着什么」',
       f4: '新工具附「去试试」链接', f5: 'AI 圈大 V 在 X 上说了什么', f6: '免费，一键退订',
       emailLabel: '邮箱', subscribe: '订阅', emailNote: '我们会发一个 6 位验证码。',
       invalidEmail: '请输入正确的邮箱。', sending: '发送中…', already: '这个邮箱已经在订阅中。',
@@ -202,7 +211,8 @@
       codeNote: '10 分钟内有效。', changeEmail: '换个邮箱', needCode: '请输入 6 位验证码。', checking: '验证中…',
       doneHeadline: '订阅成功', doneSub: '接下来：',
       d1k: '第一期', d1v: '明天 20:30 送达', d2k: '语言', d3k: '退订', d3v: '每封邮件底部一键退订',
-      readLatest: '阅读最新一期 →', latest: '最新一期', langName: '中文',
+      readLatest: '阅读最新一期 →', latest: '阅读最新一期 →', langName: '中文',
+      creator: '作者：', srcLabs: '实验室', srcPress: '媒体', srcX: 'X 上',
       generic: '出了点问题，请重试。',
     },
   };
