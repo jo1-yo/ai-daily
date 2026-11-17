@@ -17,6 +17,7 @@
     --error: #c0392b; --focus: rgba(0, 113, 227, .22);
     --shadow: 0 1px 2px rgba(0, 0, 0, .05), 0 8px 24px rgba(0, 0, 0, .07);
     --shadow-pressed: 0 1px 2px rgba(0, 0, 0, .05), 0 4px 12px rgba(0, 0, 0, .06);
+    --shadow-hover: 0 2px 4px rgba(0, 0, 0, .05), 0 16px 40px rgba(0, 0, 0, .10);
     --btn-shadow: 0 1px 2px rgba(0, 0, 0, .14);
     --inset: inset 0 1px 0 rgba(255, 255, 255, 0);  /* light: no highlight (a transparent one keeps the shorthand valid) */
   }
@@ -29,6 +30,7 @@
       --error: #ff6b5e; --focus: rgba(41, 151, 255, .28);
       --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 8px 24px rgba(0, 0, 0, .45);
       --shadow-pressed: 0 1px 2px rgba(0, 0, 0, .4), 0 4px 12px rgba(0, 0, 0, .4);
+      --shadow-hover: 0 2px 4px rgba(0, 0, 0, .4), 0 16px 40px rgba(0, 0, 0, .55);
       --btn-shadow: 0 1px 2px rgba(0, 0, 0, .4);
       --inset: inset 0 1px 0 rgba(255, 255, 255, .07);
     }
@@ -49,14 +51,19 @@
     background: var(--card); border: 1px solid var(--line); border-radius: 14px;
     padding: 24px 24px;
     box-shadow: var(--shadow), var(--inset);
-    transition: transform .14s ease-out, box-shadow .14s ease-out;
+    --rx: 0deg; --ry: 0deg; --tz: 0px;
+    transform: perspective(900px) rotateY(var(--rx)) rotateX(var(--ry)) translateZ(var(--tz));
+    transform-style: preserve-3d;
+    transition: transform .15s ease-out, box-shadow .2s ease-out;
+    will-change: transform;
   }
-  .card:active { transform: translateY(1px); box-shadow: var(--shadow-pressed), var(--inset); }
+  .card.tilting { box-shadow: var(--shadow-hover), var(--inset); }
+  .card:active { --tz: -14px; box-shadow: var(--shadow-pressed), var(--inset); }
   @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
   @media (prefers-reduced-motion: reduce) {
     .step { animation: none; }
     .card, .seg button, button.primary, input { transition: none; }
-    .card:active { transform: none; }
+    .card, .card:active { transform: none; --tz: 0px; }
     button.primary:active:not(:disabled), .seg button:active { transform: none; }
   }
 
@@ -278,6 +285,32 @@
   try { const saved = localStorage.getItem('td_lang'); if (!params.get('lang') && (saved === 'en' || saved === 'zh')) lang = saved; } catch {}
   document.querySelectorAll('.seg button').forEach((b) => b.addEventListener('click', () => { lang = b.dataset.lang; applyLang(); }));
   applyLang();
+
+  // --- card tilt: follows the pointer, like a physical tile; off on touch and reduced motion ---
+  (() => {
+    const card = $('card');
+    const ok = matchMedia('(hover: hover) and (pointer: fine)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!ok) return;
+    const MAX = 5; // degrees
+    let raf = 0;
+    card.addEventListener('pointermove', (e) => {
+      const r = card.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width - 0.5;
+      const y = (e.clientY - r.top) / r.height - 0.5;
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        card.classList.add('tilting');
+        card.style.setProperty('--rx', (x * MAX * 2).toFixed(2) + 'deg');
+        card.style.setProperty('--ry', (-y * MAX * 2).toFixed(2) + 'deg');
+      });
+    });
+    card.addEventListener('pointerleave', () => {
+      cancelAnimationFrame(raf);
+      card.classList.remove('tilting');
+      card.style.setProperty('--rx', '0deg');
+      card.style.setProperty('--ry', '0deg');
+    });
+  })();
 
   // --- sources toggle ---
   function renderSources() {
