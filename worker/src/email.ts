@@ -1,4 +1,5 @@
 import type { Env } from './types';
+import { t, type Lang } from './i18n';
 
 const RESEND_API = 'https://api.resend.com';
 export const BATCH_SIZE = 100; // Resend batch 上限
@@ -48,15 +49,16 @@ export async function sendBatch(env: Env, mails: Omit<ResendEmail, 'from'>[]): P
   return { ok: res.ok, detail: detail.slice(0, 2000) };
 }
 
-export function verificationEmail(code: string, siteUrl: string): { subject: string; html: string; text: string } {
-  const subject = `${code} is your Tech Daily code`;
-  const text = `Your code is ${code}. It expires in 10 minutes.\n\nIf you didn't request this, ignore this email.\n\nTech Daily · ${siteUrl}`;
-  const html = `<!doctype html><html lang="en"><body style="margin:0;padding:32px 16px;background:#f5f5f7;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Helvetica Neue',Helvetica,Arial,sans-serif;color:#1d1d1f">
+export function verificationEmail(lang: Lang, code: string, siteUrl: string): { subject: string; html: string; text: string } {
+  const s = t(lang);
+  const subject = s.vSubject(code);
+  const text = `${s.vLead}: ${code}\n${s.vExpires}\n\n${s.vIgnore}\n\n${s.brand} · ${siteUrl}`;
+  const html = `<!doctype html><html lang="${lang === 'zh' ? 'zh-CN' : 'en'}"><body style="margin:0;padding:32px 16px;background:#f5f5f7;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','PingFang SC','Helvetica Neue',Helvetica,Arial,sans-serif;color:#1d1d1f">
 <div style="max-width:420px;margin:0 auto;background:#fff;border:1px solid #e5e5ea;border-radius:14px;padding:28px 24px;text-align:center">
-  <p style="margin:0 0 8px;font-size:13px;color:#86868b">Tech Daily</p>
-  <p style="margin:0 0 20px;font-size:16px">Enter this code to confirm your subscription</p>
+  <p style="margin:0 0 8px;font-size:13px;color:#86868b">${s.brand}</p>
+  <p style="margin:0 0 20px;font-size:16px">${s.vLead}</p>
   <p style="margin:0 0 20px;font-size:36px;font-weight:600;letter-spacing:.25em;font-variant-numeric:tabular-nums">${code}</p>
-  <p style="margin:0;font-size:13px;color:#86868b;line-height:1.6">Expires in 10 minutes.<br>If you didn't request this, ignore this email.</p>
+  <p style="margin:0;font-size:13px;color:#86868b;line-height:1.6">${s.vExpires}<br>${s.vIgnore}</p>
 </div>
 <p style="text-align:center;margin:20px 0 0;font-size:12px;color:#86868b"><a href="${siteUrl}" style="color:#86868b;text-decoration:none">${siteUrl.replace(/^https?:\/\//, '')}</a></p>
 </body></html>`;

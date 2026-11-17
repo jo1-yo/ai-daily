@@ -26,8 +26,11 @@ export interface DigestSection {
   items: DigestItem[];
 }
 
+import type { Lang } from './i18n';
+
 export interface Digest {
-  date: string;          // YYYY-MM-DD 北京时间
+  lang: Lang;
+  date: string;          // YYYY-MM-DD
   title: string;
   intro?: string;        // 一句话总览
   sections: DigestSection[];
@@ -37,6 +40,7 @@ export interface SubscriberRow {
   id: number;
   email: string;
   status: 'pending' | 'verified' | 'unsubscribed';
+  lang: Lang;
   code_hash: string | null;
   code_expires_at: number | null;
   code_attempts: number;
@@ -46,6 +50,7 @@ export interface SubscriberRow {
 export interface IssueRow {
   id: number;
   issue_date: string;
+  lang: Lang;
   title: string;
   content_json: string;
   html: string;

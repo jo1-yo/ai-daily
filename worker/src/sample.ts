@@ -1,11 +1,61 @@
 import type { Digest } from './types';
+import type { Lang } from './i18n';
 
-/** Fictional sample issue for previewing templates locally (POST /api/admin/seed-sample, DEV_ECHO_CODE=1 only). */
-export function sampleDigest(date: string): Digest {
+/** Fictional sample issues for previewing templates locally (POST /api/admin/seed-sample, DEV_ECHO_CODE=1 only). */
+export function sampleDigest(lang: Lang, date: string): Digest {
+  if (lang === 'zh') {
+    return {
+      lang,
+      date,
+      title: '示例：新一代视频模型开放 API，国内多家大模型降价',
+      intro: '这是一期用于预览排版的示例日报，条目均为虚构。正式日报由 Claude 搜索当天新闻生成。',
+      sections: [
+        {
+          heading: 'AI 模型与研究',
+          items: [
+            {
+              title: '某实验室发布新一代推理模型，长上下文成本下降一半',
+              summary: '官方博客称新模型在 1M 上下文下的推理成本比上一代低 50%，API 即日开放。',
+              takeaway: '做长文档、代码库级别应用的门槛又低了一截；可以先在免费额度里试。',
+              source_url: 'https://example.com/blog/new-model',
+              source_date: date,
+              try_url: 'https://example.com/playground',
+            },
+          ],
+        },
+        {
+          heading: 'AI 视频与创意工具',
+          items: [
+            {
+              title: '某视频生成工具上线角色一致性功能',
+              summary: '上传参考图锁定角色外观，跨镜头保持一致，面向创作者开放测试。',
+              takeaway: '做 AI 短片的人这周值得试一下。',
+              source_url: 'https://example.com/news/video-consistency',
+              source_date: date,
+              try_url: 'https://example.com/try',
+            },
+          ],
+        },
+        {
+          heading: '政策与监管',
+          items: [
+            {
+              title: '某国发布 AI 生成内容标识新规征求意见稿',
+              summary: '要求 AI 生成的图片与视频加显式标识，并保留元数据水印。',
+              takeaway: '用 AI 做图做视频发到平台的，标识要求会变成硬规定。',
+              source_url: 'https://example.com/policy/ai-label',
+              source_date: date,
+            },
+          ],
+        },
+      ],
+    };
+  }
   return {
+    lang,
     date,
     title: 'Sample: a new video model opens its API; Chinese labs cut prices',
-    intro: 'This is a sample issue for layout preview. Every item below is fictional. Real issues are compiled by Claude from the day\'s news.',
+    intro: "This is a sample issue for layout preview. Every item below is fictional. Real issues are compiled by Claude from the day's news.",
     sections: [
       {
         heading: 'AI Models & Research',
@@ -25,30 +75,11 @@ export function sampleDigest(date: string): Digest {
         items: [
           {
             title: 'A video generator adds character consistency',
-            summary: 'Upload a reference image to lock a character\'s look across shots. Open beta for creators.',
+            summary: "Upload a reference image to lock a character's look across shots. Open beta for creators.",
             takeaway: 'If you make AI short films, this is the feature to test this week.',
             source_url: 'https://example.com/news/video-consistency',
             source_date: date,
             try_url: 'https://example.com/try',
-          },
-          {
-            title: 'A Chinese platform launches an AI soundtrack API',
-            summary: 'Generates up to 30 seconds of background music matched to the mood of a clip, billed per second.',
-            takeaway: 'One more step of the video pipeline you can automate.',
-            source_url: 'https://example.com/cn/music-api',
-            source_date: date,
-          },
-        ],
-      },
-      {
-        heading: 'Startups & Funding',
-        items: [
-          {
-            title: 'An agent-infrastructure startup raises a Series A',
-            summary: 'Amount undisclosed; two top-tier funds led. The company is under a year old.',
-            takeaway: 'Agent infra is still where the money is. Early teams win by naming who pays, not by the stack.',
-            source_url: 'https://example.com/funding/agent-infra',
-            source_date: date,
           },
         ],
       },

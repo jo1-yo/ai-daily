@@ -2,7 +2,7 @@
 
 每天早上一封英文邮件：中美 AI / 科技要闻 + "Why it matters" + "Try it"。任何人输入邮箱、收验证码即可订阅。
 
-产品界面（落地页、验证码邮件、每期邮件、网页版、退订页）和日报内容本身都是英文；栏目名在 `worker/src/prompt.ts` 的 `SECTIONS`。README 保持中文，仅供维护用。
+**双语**：订阅者在落地页选 English / 中文（默认按浏览器语言），选择存进 `subscribers.lang`。验证码邮件、每期邮件、网页版、退订页都按该语言。日报每天生成两版（`issues` 表按 `issue_date + lang` 各一条），群发时按订阅者语言分组。所有 Worker 侧文案在 `worker/src/i18n.ts`，提示词和栏目名在 `worker/src/prompt.ts`。README 保持中文，仅供维护用。
 
 ```
 tech-daily/
@@ -25,12 +25,12 @@ tech-daily/
 
 | 方法 | 路径 | 说明 |
 |---|---|---|
-| POST | `/api/subscribe` | `{email}` → 创建待验证订阅，发 6 位验证码（10 分钟有效） |
+| POST | `/api/subscribe` | `{email, lang}`（lang 为 `en`/`zh`，默认 en）→ 创建待验证订阅，发 6 位验证码（10 分钟有效） |
 | POST | `/api/verify` | `{email, code}` → 标记已验证，返回退订链接 |
 | GET | `/unsubscribe?token=` | 一键退订（邮件里每封都带，含 `List-Unsubscribe` 头） |
-| GET | `/api/latest` | 最新一期网页版；`?format=json` 返回结构化 JSON |
+| GET | `/api/latest` | 最新一期网页版，`?lang=en|zh`（默认按 Accept-Language）；`?format=json` 返回结构化 JSON |
 | GET | `/api/health` | 健康检查 |
-| POST | `/api/admin/generate` | 手动生成并群发（`Authorization: Bearer $ADMIN_TOKEN`）。`?send=0` 只生成不发；`?force=1` 重新生成并重发 |
+| POST | `/api/admin/generate` | 手动生成并群发（`Authorization: Bearer $ADMIN_TOKEN`）。`?send=0` 只生成不发；`?force=1` 重新生成并重发；`?lang=zh` 只处理一种语言（默认两种） |
 | GET | `/api/admin/stats` | 订阅数 / 最近 14 期统计 |
 | cron | 每天 12:30 UTC | = 北京 20:30 / 美西 04:30（冬令）。改 `wrangler.toml` 的 `crons` |
 
@@ -74,6 +74,8 @@ npx wrangler d1 create tech-daily
 ```bash
 npm run db:init:remote
 ```
+
+如果之前用 2026-11-16 的旧 schema 建过库（没有 `lang` 列），改跑迁移：`npx wrangler d1 execute tech-daily --remote --file=./migrations/0001_lang.sql`。
 
 ### 2. Resend 域名验证（关键，决定送达率）
 
@@ -126,7 +128,7 @@ cron 已在 `wrangler.toml` 里，deploy 后自动生效；Dashboard → Workers
 
 ## 成本（估）
 
-- Claude Sonnet 5.5，每期约 40 次搜索 + 几万 token：**约 $1–3 / 期**，一个月 $30–90。想省：`prompt.ts` 里把栏目减少、`digest.ts` 里 `MAX_SEARCHES` 调低，或在 `digest.ts` 的请求里加 `output_config: { effort: 'medium' }`。
+- Claude Sonnet 5.5，每种语言各生成一期，每期约 40 次搜索 + 几万 token：**约 $2–6 / 天（两版）**，一个月 $60–180。只想要一种语言，可在 `worker/src/i18n.ts` 的 `LANGS` 里去掉另一种。想省：`prompt.ts` 里把栏目减少、`digest.ts` 里 `MAX_SEARCHES` 调低，或在 `digest.ts` 的请求里加 `output_config: { effort: 'medium' }`。
 - Resend 免费档每月 3,000 封（每天 100 封以内够用），之后 $20/月 5 万封。
 - Workers + D1 免费档足够。
 

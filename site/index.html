@@ -4,79 +4,60 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Tech Daily</title>
-<meta name="description" content="China and US AI, in five minutes a day. A free daily email.">
+<meta name="description" content="China and US AI, in five minutes a day. A free daily email, in English or Chinese.">
 <meta property="og:title" content="Tech Daily">
 <meta property="og:description" content="China and US AI, in five minutes a day.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231d1d1f'/%3E%3Ccircle cx='32' cy='32' r='9' fill='%23fff'/%3E%3C/svg%3E">
 <style>
   :root {
-    --bg: #f5f5f7;
-    --card: #ffffff;
-    --fg: #1d1d1f;
-    --secondary: #6e6e73;
-    --tertiary: #86868b;
-    --line: #d2d2d7;
-    --line-soft: #e8e8ed;
-    --accent: #0071e3;
-    --btn: #1d1d1f;
-    --btn-fg: #ffffff;
-    --error: #c0392b;
-    --ok: #1d1d1f;
-    --focus: rgba(0, 113, 227, .25);
+    --bg: #f5f5f7; --card: #ffffff; --fg: #1d1d1f;
+    --secondary: #6e6e73; --tertiary: #86868b;
+    --line: #d2d2d7; --line-soft: #e8e8ed;
+    --accent: #0071e3; --btn: #1d1d1f; --btn-fg: #ffffff;
+    --error: #c0392b; --focus: rgba(0, 113, 227, .25);
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --bg: #000000;
-      --card: #1c1c1e;
-      --fg: #f5f5f7;
-      --secondary: #a1a1a6;
-      --tertiary: #86868b;
-      --line: #3a3a3c;
-      --line-soft: #2c2c2e;
-      --accent: #2997ff;
-      --btn: #f5f5f7;
-      --btn-fg: #000000;
-      --error: #ff6b5e;
-      --ok: #f5f5f7;
-      --focus: rgba(41, 151, 255, .3);
+      --bg: #000000; --card: #1c1c1e; --fg: #f5f5f7;
+      --secondary: #a1a1a6; --tertiary: #86868b;
+      --line: #3a3a3c; --line-soft: #2c2c2e;
+      --accent: #2997ff; --btn: #f5f5f7; --btn-fg: #000000;
+      --error: #ff6b5e; --focus: rgba(41, 151, 255, .3);
     }
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; }
   body {
-    background: var(--bg);
-    color: var(--fg);
-    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    background: var(--bg); color: var(--fg);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "PingFang SC", "Helvetica Neue", Helvetica, Arial, sans-serif;
     -webkit-font-smoothing: antialiased;
-    font-size: 15px;
-    line-height: 1.5;
-    min-height: 100dvh;
-    display: flex;
-    flex-direction: column;
+    font-size: 15px; line-height: 1.5;
+    min-height: 100dvh; display: flex; flex-direction: column;
     padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
   }
   main { flex: 1; display: flex; align-items: center; justify-content: center; }
   .card {
-    width: 100%;
-    max-width: 400px;
-    background: var(--card);
-    border: 1px solid var(--line);
-    border-radius: 14px;
-    padding: 28px 24px 24px;
-    animation: fade .3s ease-out;
+    width: 100%; max-width: 400px;
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+    padding: 24px 24px; animation: fade .3s ease-out;
   }
   @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
   @media (prefers-reduced-motion: reduce) { .card, .step { animation: none; } }
 
-  .brand { display: flex; align-items: center; gap: 10px; margin: 0 0 20px; }
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 20px; }
+  .brand { display: flex; align-items: center; gap: 10px; }
   .mark { width: 28px; height: 28px; border-radius: 7px; background: var(--fg); position: relative; flex: none; }
   .mark::after { content: ""; position: absolute; inset: 0; margin: auto; width: 9px; height: 9px; border-radius: 50%; background: var(--card); }
   .brand strong { font-size: 15px; font-weight: 600; letter-spacing: -.01em; }
 
-  h1 { font-size: 22px; line-height: 1.25; font-weight: 600; letter-spacing: -.02em; margin: 0 0 6px; }
-  .sub { font-size: 15px; color: var(--secondary); margin: 0 0 20px; }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .seg button { height: 28px; padding: 0 10px; font: inherit; font-size: 12px; font-weight: 500; color: var(--secondary); background: none; border: 0; cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: var(--fg); color: var(--card); }
 
-  .features { list-style: none; margin: 0 0 22px; padding: 0; border-top: 1px solid var(--line-soft); }
+  h1 { font-size: 22px; line-height: 1.25; font-weight: 600; letter-spacing: -.02em; margin: 0 0 6px; }
+  .sub { font-size: 15px; color: var(--secondary); margin: 0 0 18px; }
+
+  .features { list-style: none; margin: 0 0 20px; padding: 0; border-top: 1px solid var(--line-soft); }
   .features li { display: flex; align-items: center; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--line-soft); font-size: 14px; }
   .features svg { width: 16px; height: 16px; flex: none; color: var(--secondary); }
 
@@ -84,26 +65,18 @@
   label { display: block; font-size: 12px; color: var(--secondary); margin: 0 0 6px; }
   .row { display: flex; gap: 8px; }
   input {
-    flex: 1; min-width: 0;
-    height: 42px; padding: 0 12px;
+    flex: 1; min-width: 0; height: 42px; padding: 0 12px;
     font: inherit; font-size: 15px; color: var(--fg);
-    background: var(--card);
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    outline: none;
-    appearance: none;
-    transition: border-color .15s, box-shadow .15s;
+    background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+    outline: none; appearance: none; transition: border-color .15s, box-shadow .15s;
   }
   input::placeholder { color: var(--tertiary); }
   input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--focus); }
   input.code { letter-spacing: .28em; text-align: center; font-variant-numeric: tabular-nums; font-size: 18px; }
   button.primary {
-    height: 42px; padding: 0 16px;
-    font: inherit; font-size: 14px; font-weight: 600;
-    color: var(--btn-fg); background: var(--btn);
-    border: 0; border-radius: 10px; cursor: pointer;
-    white-space: nowrap; flex: none;
-    transition: opacity .15s;
+    height: 42px; padding: 0 16px; font: inherit; font-size: 14px; font-weight: 600;
+    color: var(--btn-fg); background: var(--btn); border: 0; border-radius: 10px;
+    cursor: pointer; white-space: nowrap; flex: none; transition: opacity .15s;
   }
   button.primary:disabled { opacity: .4; cursor: default; }
   button.link { background: none; border: 0; padding: 0; font: inherit; font-size: inherit; color: var(--accent); cursor: pointer; }
@@ -111,12 +84,12 @@
 
   .note { font-size: 12px; color: var(--tertiary); margin: 10px 0 0; min-height: 18px; }
   .note.error { color: var(--error); }
-  .note.ok { color: var(--ok); }
+  .note.ok { color: var(--fg); }
 
   .step { display: none; }
   .step.active { display: block; animation: fade .25s ease-out; }
 
-  .done-list { list-style: none; margin: 0 0 20px; padding: 0; border-top: 1px solid var(--line-soft); }
+  .done-list { list-style: none; margin: 0 0 18px; padding: 0; border-top: 1px solid var(--line-soft); }
   .done-list li { display: flex; justify-content: space-between; gap: 16px; padding: 11px 0; border-bottom: 1px solid var(--line-soft); font-size: 14px; }
   .done-list span:last-child { color: var(--secondary); text-align: right; }
 
@@ -124,7 +97,7 @@
   footer a { color: var(--tertiary); text-decoration: none; }
 
   @media (max-width: 420px) {
-    .card { max-width: none; padding: 24px 20px 20px; border-radius: 12px; }
+    .card { max-width: none; padding: 20px 20px; border-radius: 12px; }
     h1 { font-size: 21px; }
   }
 </style>
@@ -132,59 +105,65 @@
 <body>
 <main>
   <section class="card" id="card" aria-live="polite">
-    <div class="brand"><span class="mark" aria-hidden="true"></span><strong>Tech Daily</strong></div>
+    <div class="top">
+      <div class="brand"><span class="mark" aria-hidden="true"></span><strong data-i18n="brand">Tech Daily</strong></div>
+      <div class="seg" role="group" aria-label="Language">
+        <button type="button" data-lang="en" aria-pressed="true">English</button>
+        <button type="button" data-lang="zh" aria-pressed="false">中文</button>
+      </div>
+    </div>
 
     <!-- Step 1: email -->
     <div class="step active" id="step-email">
-      <h1>China + US AI, in five minutes a day.</h1>
-      <p class="sub">One email every morning. Here's what you get.</p>
+      <h1 data-i18n="headline">China + US AI, in five minutes a day.</h1>
+      <p class="sub" data-i18n="sub">One email every morning. Here's what you get.</p>
       <ul class="features">
-        <li><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6.25"/><path d="M8 4.5V8l2.5 1.5"/></svg>Daily at 7:30am ET</li>
-        <li><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6.25"/><path d="M1.75 8h12.5M8 1.75c2 2 2 10.5 0 12.5M8 1.75c-2 2-2 10.5 0 12.5"/></svg>China and US coverage</li>
-        <li><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12.5l10-9M3 3.5h10v10"/></svg>A "so what" on every item</li>
-        <li><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 9.5l3-3M7 4.5l1.5-1.5a2.5 2.5 0 013.5 3.5L10.5 8M9 11.5L7.5 13a2.5 2.5 0 01-3.5-3.5L5.5 8"/></svg>Try-it links for new tools</li>
-        <li><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="5.5" r="2.75"/><path d="M2.75 14a5.25 5.25 0 0110.5 0"/></svg>What top AI people on X are doing</li>
-        <li><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3 3 7-7"/></svg>Free. One-click unsubscribe.</li>
+        <li><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6.25"/><path d="M8 4.5V8l2.5 1.5"/></svg><span data-i18n="f1">Daily at 7:30am ET</span></li>
+        <li><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6.25"/><path d="M1.75 8h12.5M8 1.75c2 2 2 10.5 0 12.5M8 1.75c-2 2-2 10.5 0 12.5"/></svg><span data-i18n="f2">China and US coverage</span></li>
+        <li><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12.5l10-9M3 3.5h10v10"/></svg><span data-i18n="f3">A "so what" on every item</span></li>
+        <li><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 9.5l3-3M7 4.5l1.5-1.5a2.5 2.5 0 013.5 3.5L10.5 8M9 11.5L7.5 13a2.5 2.5 0 01-3.5-3.5L5.5 8"/></svg><span data-i18n="f4">Try-it links for new tools</span></li>
+        <li><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="5.5" r="2.75"/><path d="M2.75 14a5.25 5.25 0 0110.5 0"/></svg><span data-i18n="f5">What top AI people on X are doing</span></li>
+        <li><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3 3 7-7"/></svg><span data-i18n="f6">Free. One-click unsubscribe.</span></li>
       </ul>
       <form id="form-email" novalidate>
-        <label for="email">Email</label>
+        <label for="email" data-i18n="emailLabel">Email</label>
         <div class="row">
           <input id="email" type="email" name="email" placeholder="you@example.com" autocomplete="email" inputmode="email" required>
-          <button type="submit" class="primary" id="btn-email">Subscribe</button>
+          <button type="submit" class="primary" id="btn-email" data-i18n="subscribe">Subscribe</button>
         </div>
-        <p class="note" id="note-email">We'll send a 6-digit code to confirm.</p>
+        <p class="note" id="note-email" data-i18n="emailNote">We'll send a 6-digit code to confirm.</p>
       </form>
     </div>
 
     <!-- Step 2: code -->
     <div class="step" id="step-code">
-      <h1>Check your inbox.</h1>
-      <p class="sub">We sent a code to <strong id="email-echo"></strong>.</p>
+      <h1 data-i18n="codeHeadline">Check your inbox.</h1>
+      <p class="sub"><span data-i18n="codeSub">We sent a code to</span> <strong id="email-echo"></strong>.</p>
       <form id="form-code" novalidate>
-        <label for="code">6-digit code</label>
+        <label for="code" data-i18n="codeLabel">6-digit code</label>
         <div class="row">
           <input id="code" class="code" type="text" name="code" placeholder="000000" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="one-time-code" required>
-          <button type="submit" class="primary" id="btn-code">Confirm</button>
+          <button type="submit" class="primary" id="btn-code" data-i18n="confirm">Confirm</button>
         </div>
-        <p class="note" id="note-code">Expires in 10 minutes. <button type="button" class="link" id="btn-back">Use a different email</button></p>
+        <p class="note" id="note-code"><span data-i18n="codeNote">Expires in 10 minutes.</span> <button type="button" class="link" id="btn-back" data-i18n="changeEmail">Use a different email</button></p>
       </form>
     </div>
 
     <!-- Step 3: done -->
     <div class="step" id="step-done">
-      <h1>You're in.</h1>
-      <p class="sub">Here's what happens next.</p>
+      <h1 data-i18n="doneHeadline">You're in.</h1>
+      <p class="sub" data-i18n="doneSub">Here's what happens next.</p>
       <ul class="done-list">
-        <li><span>First issue</span><span>Tomorrow, 7:30am ET</span></li>
-        <li><span>From</span><span>Tech Daily</span></li>
-        <li><span>Unsubscribe</span><span>One click, any issue</span></li>
+        <li><span data-i18n="d1k">First issue</span><span data-i18n="d1v">Tomorrow, 7:30am ET</span></li>
+        <li><span data-i18n="d2k">Language</span><span id="lang-echo">English</span></li>
+        <li><span data-i18n="d3k">Unsubscribe</span><span data-i18n="d3v">One click, any issue</span></li>
       </ul>
-      <a class="link" id="link-latest" href="/api/latest">Read the latest issue →</a>
+      <a class="link" id="link-latest" href="/api/latest?lang=en" data-i18n="readLatest">Read the latest issue →</a>
     </div>
   </section>
 </main>
 <footer>
-  <a id="footer-latest" href="/api/latest">Latest issue</a>
+  <a id="footer-latest" href="/api/latest?lang=en" data-i18n="latest">Latest issue</a>
   &nbsp;·&nbsp;
   <a href="https://imjane.top" rel="noopener">Jane Zhang</a>
 </footer>
@@ -195,49 +174,97 @@
   // If hosted elsewhere (e.g. GitHub Pages), set to the Worker URL, e.g. "https://tech-daily.xxx.workers.dev".
   const API_BASE = '';
 
+  const COPY = {
+    en: {
+      brand: 'Tech Daily',
+      headline: 'China + US AI, in five minutes a day.',
+      sub: "One email every morning. Here's what you get.",
+      f1: 'Daily at 7:30am ET', f2: 'China and US coverage', f3: 'A "so what" on every item',
+      f4: 'Try-it links for new tools', f5: 'What top AI people on X are doing', f6: 'Free. One-click unsubscribe.',
+      emailLabel: 'Email', subscribe: 'Subscribe', emailNote: "We'll send a 6-digit code to confirm.",
+      invalidEmail: 'Enter a valid email address.', sending: 'Sending code…', already: 'This address is already subscribed.',
+      codeHeadline: 'Check your inbox.', codeSub: 'We sent a code to', codeLabel: '6-digit code', confirm: 'Confirm',
+      codeNote: 'Expires in 10 minutes.', changeEmail: 'Use a different email', needCode: 'Enter the 6-digit code.', checking: 'Checking…',
+      doneHeadline: "You're in.", doneSub: "Here's what happens next.",
+      d1k: 'First issue', d1v: 'Tomorrow, 7:30am ET', d2k: 'Language', d3k: 'Unsubscribe', d3v: 'One click, any issue',
+      readLatest: 'Read the latest issue →', latest: 'Latest issue', langName: 'English',
+      generic: 'Something went wrong. Try again.',
+    },
+    zh: {
+      brand: '科技日报',
+      headline: '每天五分钟，看懂中美 AI。',
+      sub: '每天早上一封邮件。你会收到：',
+      f1: '每天北京时间 20:30 送达', f2: '中国与美国两地动态', f3: '每条都有「意味着什么」',
+      f4: '新工具附「去试试」链接', f5: 'AI 圈大 V 在 X 上说了什么', f6: '免费，一键退订',
+      emailLabel: '邮箱', subscribe: '订阅', emailNote: '我们会发一个 6 位验证码。',
+      invalidEmail: '请输入正确的邮箱。', sending: '发送中…', already: '这个邮箱已经在订阅中。',
+      codeHeadline: '查收验证码', codeSub: '验证码已发到', codeLabel: '6 位验证码', confirm: '确认',
+      codeNote: '10 分钟内有效。', changeEmail: '换个邮箱', needCode: '请输入 6 位验证码。', checking: '验证中…',
+      doneHeadline: '订阅成功', doneSub: '接下来：',
+      d1k: '第一期', d1v: '明天 20:30 送达', d2k: '语言', d3k: '退订', d3v: '每封邮件底部一键退订',
+      readLatest: '阅读最新一期 →', latest: '最新一期', langName: '中文',
+      generic: '出了点问题，请重试。',
+    },
+  };
+
   const $ = (id) => document.getElementById(id);
   const steps = { email: $('step-email'), code: $('step-code'), done: $('step-done') };
   const show = (name) => Object.entries(steps).forEach(([k, el]) => el.classList.toggle('active', k === name));
   const note = (el, msg, kind) => { el.textContent = msg; el.className = 'note' + (kind ? ' ' + kind : ''); };
   const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
+  // --- language ---
+  const params = new URLSearchParams(location.search);
+  let lang = params.get('lang') === 'zh' ? 'zh' : params.get('lang') === 'en' ? 'en' : (navigator.language || '').toLowerCase().startsWith('zh') ? 'zh' : 'en';
   let email = '';
+  const str = () => COPY[lang];
 
+  function applyLang() {
+    document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+    document.title = str().brand;
+    document.querySelectorAll('[data-i18n]').forEach((el) => { const k = el.getAttribute('data-i18n'); if (str()[k]) el.textContent = str()[k]; });
+    document.querySelectorAll('.seg button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
+    $('lang-echo').textContent = str().langName;
+    $('link-latest').href = API_BASE + '/api/latest?lang=' + lang;
+    $('footer-latest').href = API_BASE + '/api/latest?lang=' + lang;
+    // reset transient notes to the default text in the new language
+    if (!$('note-email').classList.contains('error')) note($('note-email'), str().emailNote);
+    try { localStorage.setItem('td_lang', lang); } catch {}
+  }
+  try { const saved = localStorage.getItem('td_lang'); if (!params.get('lang') && (saved === 'en' || saved === 'zh')) lang = saved; } catch {}
+  document.querySelectorAll('.seg button').forEach((b) => b.addEventListener('click', () => { lang = b.dataset.lang; applyLang(); }));
+  applyLang();
+
+  // --- api ---
   async function post(path, body) {
-    const res = await fetch(API_BASE + path, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
-    });
+    const res = await fetch(API_BASE + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
     let data = {};
     try { data = await res.json(); } catch {}
-    if (!res.ok || !data.ok) throw new Error(data.error || 'Something went wrong. Try again.');
+    if (!res.ok || !data.ok) throw new Error(data.error || str().generic);
     return data;
   }
 
-  if (API_BASE) {
-    $('link-latest').href = API_BASE + '/api/latest';
-    $('footer-latest').href = API_BASE + '/api/latest';
-  }
-
-  const codeNoteDefault = () => {
-    $('note-code').innerHTML = 'Expires in 10 minutes. <button type="button" class="link" id="btn-back">Use a different email</button>';
+  // The code-step note is rebuilt after errors so the "different email" button always comes back.
+  function codeNoteDefault() {
     $('note-code').className = 'note';
-    $('btn-back').addEventListener('click', () => { show('email'); note($('note-email'), "We'll send a 6-digit code to confirm."); $('email').focus(); });
-  };
+    $('note-code').innerHTML = '<span></span> <button type="button" class="link" id="btn-back"></button>';
+    $('note-code').firstChild.textContent = str().codeNote;
+    $('btn-back').textContent = str().changeEmail;
+    $('btn-back').addEventListener('click', () => { show('email'); note($('note-email'), str().emailNote); $('email').focus(); });
+  }
   codeNoteDefault();
 
   $('form-email').addEventListener('submit', async (e) => {
     e.preventDefault();
     const input = $('email');
     const value = input.value.trim();
-    if (!EMAIL_RE.test(value)) { note($('note-email'), 'Enter a valid email address.', 'error'); input.focus(); return; }
+    if (!EMAIL_RE.test(value)) { note($('note-email'), str().invalidEmail, 'error'); input.focus(); return; }
     const btn = $('btn-email');
-    btn.disabled = true; note($('note-email'), 'Sending code…');
+    btn.disabled = true; note($('note-email'), str().sending);
     try {
-      const data = await post('/api/subscribe', { email: value });
+      const data = await post('/api/subscribe', { email: value, lang });
       email = value;
-      if (data.already) { note($('note-email'), 'This address is already subscribed.', 'ok'); return; }
+      if (data.already) { note($('note-email'), str().already, 'ok'); return; }
       $('email-echo').textContent = email;
       $('code').value = '';
       codeNoteDefault();
@@ -254,11 +281,11 @@
   $('form-code').addEventListener('submit', async (e) => {
     e.preventDefault();
     const code = $('code').value.replace(/\D/g, '');
-    if (code.length !== 6) { note($('note-code'), 'Enter the 6-digit code.', 'error'); $('code').focus(); return; }
+    if (code.length !== 6) { note($('note-code'), str().needCode, 'error'); $('code').focus(); return; }
     const btn = $('btn-code');
-    btn.disabled = true; note($('note-code'), 'Checking…');
+    btn.disabled = true; note($('note-code'), str().checking);
     try {
-      await post('/api/verify', { email, code });
+      await post('/api/verify', { email, code, lang });
       show('done');
     } catch (err) {
       note($('note-code'), err.message, 'error');
