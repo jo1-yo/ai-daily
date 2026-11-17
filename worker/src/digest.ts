@@ -5,12 +5,11 @@ import { SYSTEM_PROMPT, SECTIONS, buildUserPrompt } from './prompt';
 const MAX_SEARCHES = 40;
 const MAX_CONTINUATIONS = 6; // 服务端工具循环每 10 轮会 pause_turn 一次
 
-/** 北京时间的 YYYY-MM-DD 与可读日期。 */
+/** Issue date (Beijing calendar day, which matches the US date at the 12:30 UTC send time) as YYYY-MM-DD plus an English label. */
 export function beijingDate(now = new Date()): { ymd: string; label: string } {
   const bj = new Date(now.getTime() + 8 * 3600 * 1000);
   const ymd = bj.toISOString().slice(0, 10);
-  const weekday = ['日', '一', '二', '三', '四', '五', '六'][bj.getUTCDay()];
-  const label = `${bj.getUTCFullYear()} 年 ${bj.getUTCMonth() + 1} 月 ${bj.getUTCDate()} 日，星期${weekday}`;
+  const label = bj.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
   return { ymd, label };
 }
 
@@ -90,7 +89,7 @@ export function parseDigest(text: string, ymd: string): Digest {
     const sections: DigestSection[] = (obj.sections ?? [])
       .filter((s) => s && Array.isArray(s.items))
       .map((s) => ({
-        heading: String(s.heading ?? '其他'),
+        heading: String(s.heading ?? 'Other'),
         items: s.items
           .filter((it) => it && it.title && it.summary)
           .map((it) => ({
@@ -104,13 +103,13 @@ export function parseDigest(text: string, ymd: string): Digest {
       }))
       .sort((a, b) => (order.get(a.heading) ?? 99) - (order.get(b.heading) ?? 99));
     if (!sections.some((s) => s.items.length)) throw new Error('no items');
-    return { date: ymd, title: String(obj.title ?? `科技日报 ${ymd}`), intro: obj.intro ? String(obj.intro) : undefined, sections };
+    return { date: ymd, title: String(obj.title ?? `Tech Daily ${ymd}`), intro: obj.intro ? String(obj.intro) : undefined, sections };
   } catch (e) {
     console.error('digest JSON parse failed, storing raw text', e);
     return {
       date: ymd,
-      title: `科技日报 ${ymd}`,
-      sections: [{ heading: '今日简报', items: [{ title: '原文', summary: text.slice(0, 4000), takeaway: '', source_url: '', source_date: ymd }] }],
+      title: `Tech Daily ${ymd}`,
+      sections: [{ heading: 'Today', items: [{ title: 'Unparsed output', summary: text.slice(0, 4000), takeaway: '', source_url: '', source_date: ymd }] }],
     };
   }
 }

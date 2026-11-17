@@ -20,7 +20,7 @@ crons = ["30 12 * * *"]   # 每天 12:30 UTC = 北京 20:30 / 美西 04:30(冬�
 
 [vars]
 # 发件人。Resend 验证的域名必须和这里一致（建议子域 daily.imjane.top）。
-FROM_EMAIL = "科技日报 <daily@daily.imjane.top>"
+FROM_EMAIL = "Tech Daily <daily@daily.imjane.top>"
 # 邮件里链接指向的站点根地址（落地页 / 退订 / 最新一期）。
 SITE_URL = "https://daily.imjane.top"
 # 允许跨域调用 /api 的来源（落地页若单独部署在 GitHub Pages 需填那个域名；多个用逗号分隔）。

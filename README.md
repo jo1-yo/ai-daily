@@ -1,6 +1,8 @@
-# 科技日报 · Tech Daily
+# Tech Daily（科技日报）
 
-每天早上一封邮件：中美 AI / 科技要闻 + 「意味着什么」+ 「去试试」。任何人输入邮箱、收验证码即可订阅。
+每天早上一封英文邮件：中美 AI / 科技要闻 + "Why it matters" + "Try it"。任何人输入邮箱、收验证码即可订阅。
+
+产品界面（落地页、验证码邮件、每期邮件、网页版、退订页）和日报内容本身都是英文；栏目名在 `worker/src/prompt.ts` 的 `SECTIONS`。README 保持中文，仅供维护用。
 
 ```
 tech-daily/
@@ -86,7 +88,7 @@ npm run db:init:remote
 3. 回 Resend 点 Verify，通常几分钟内通过。
 4. API Keys → Create → 权限 Sending access，记下 key。
 
-`wrangler.toml` 里 `FROM_EMAIL` 默认是 `科技日报 <daily@daily.imjane.top>`，和验证的域名一致即可。
+`wrangler.toml` 里 `FROM_EMAIL` 默认是 `Tech Daily <daily@daily.imjane.top>`，和验证的域名一致即可。
 
 ### 3. 机密
 

@@ -83,17 +83,17 @@ function normalizeEmail(raw: unknown): string | null {
 
 async function handleSubscribe(req: Request, env: Env): Promise<Response> {
   const ip = clientIp(req);
-  if (!(await allow(env, `ip:${ip}:subscribe`, 10, 3600))) return json(req, env, { ok: false, error: '请求太频繁，请一小时后再试' }, 429);
+  if (!(await allow(env, `ip:${ip}:subscribe`, 10, 3600))) return json(req, env, { ok: false, error: 'Too many requests. Try again in an hour.' }, 429);
 
   const body = await readBody(req);
   const email = normalizeEmail(body.email);
-  if (!email) return json(req, env, { ok: false, error: '邮箱格式不对' }, 400);
-  if (!(await allow(env, `email:${email}:subscribe`, 3, 3600))) return json(req, env, { ok: false, error: '这个邮箱刚刚已经发过验证码，请检查收件箱或稍后再试' }, 429);
+  if (!email) return json(req, env, { ok: false, error: 'That email address doesn\'t look right.' }, 400);
+  if (!(await allow(env, `email:${email}:subscribe`, 3, 3600))) return json(req, env, { ok: false, error: 'We just sent a code to this address. Check your inbox or try later.' }, 429);
 
   const existing = await env.DB.prepare('SELECT * FROM subscribers WHERE email = ?').bind(email).first<SubscriberRow>();
   if (existing?.status === 'verified') {
     // 不暴露是否已订阅：同样返回成功，但不发验证码
-    return json(req, env, { ok: true, already: true, message: '这个邮箱已经在订阅中' });
+    return json(req, env, { ok: true, already: true, message: 'This address is already subscribed.' });
   }
 
   const code = randomCode();
@@ -110,9 +110,9 @@ async function handleSubscribe(req: Request, env: Env): Promise<Response> {
 
   const mail = verificationEmail(code, env.SITE_URL);
   const sent = await sendOne(env, { to: [email], ...mail });
-  if (!sent.ok) return json(req, env, { ok: false, error: '验证码发送失败，请稍后再试' }, 502);
+  if (!sent.ok) return json(req, env, { ok: false, error: 'Couldn\'t send the code. Try again shortly.' }, 502);
 
-  const resp: Record<string, unknown> = { ok: true, message: '验证码已发送，10 分钟内有效' };
+  const resp: Record<string, unknown> = { ok: true, message: 'Code sent. It expires in 10 minutes.' };
   if (env.DEV_ECHO_CODE === '1') {
     console.log(`[dev] verification code for ${email}: ${code}`);
     resp.dev_code = code;
@@ -122,25 +122,25 @@ async function handleSubscribe(req: Request, env: Env): Promise<Response> {
 
 async function handleVerify(req: Request, env: Env): Promise<Response> {
   const ip = clientIp(req);
-  if (!(await allow(env, `ip:${ip}:verify`, 30, 3600))) return json(req, env, { ok: false, error: '请求太频繁，请稍后再试' }, 429);
+  if (!(await allow(env, `ip:${ip}:verify`, 30, 3600))) return json(req, env, { ok: false, error: 'Too many requests. Try again later.' }, 429);
 
   const body = await readBody(req);
   const email = normalizeEmail(body.email);
   const code = typeof body.code === 'string' ? body.code.replace(/\D/g, '') : '';
-  if (!email || code.length !== 6) return json(req, env, { ok: false, error: '请输入 6 位验证码' }, 400);
-  if (!(await allow(env, `email:${email}:verify`, 10, 600))) return json(req, env, { ok: false, error: '尝试次数过多，请重新获取验证码' }, 429);
+  if (!email || code.length !== 6) return json(req, env, { ok: false, error: 'Enter the 6-digit code.' }, 400);
+  if (!(await allow(env, `email:${email}:verify`, 10, 600))) return json(req, env, { ok: false, error: 'Too many attempts. Request a new code.' }, 429);
 
   const row = await env.DB.prepare('SELECT * FROM subscribers WHERE email = ?').bind(email).first<SubscriberRow>();
   if (!row || row.status !== 'pending' || !row.code_hash || !row.code_expires_at) {
-    return json(req, env, { ok: false, error: '请先获取验证码' }, 400);
+    return json(req, env, { ok: false, error: 'Request a code first.' }, 400);
   }
-  if (row.code_expires_at < now()) return json(req, env, { ok: false, error: '验证码已过期，请重新获取' }, 400);
-  if (row.code_attempts >= MAX_CODE_ATTEMPTS) return json(req, env, { ok: false, error: '错误次数过多，请重新获取验证码' }, 429);
+  if (row.code_expires_at < now()) return json(req, env, { ok: false, error: 'That code has expired. Request a new one.' }, 400);
+  if (row.code_attempts >= MAX_CODE_ATTEMPTS) return json(req, env, { ok: false, error: 'Too many wrong attempts. Request a new code.' }, 429);
 
   const hash = await sha256(`${email}:${code}`);
   if (hash !== row.code_hash) {
     await env.DB.prepare('UPDATE subscribers SET code_attempts = code_attempts + 1 WHERE id = ?').bind(row.id).run();
-    return json(req, env, { ok: false, error: '验证码不正确' }, 400);
+    return json(req, env, { ok: false, error: 'Incorrect code.' }, 400);
   }
 
   const token = row.unsubscribe_token ?? randomToken();
@@ -151,12 +151,12 @@ async function handleVerify(req: Request, env: Env): Promise<Response> {
     .bind(now(), token, row.id)
     .run();
 
-  return json(req, env, { ok: true, message: '订阅成功，明天见', unsubscribe_url: `${env.SITE_URL}/unsubscribe?token=${token}` });
+  return json(req, env, { ok: true, message: 'You\'re in. First issue tomorrow morning.', unsubscribe_url: `${env.SITE_URL}/unsubscribe?token=${token}` });
 }
 
 async function handleUnsubscribe(req: Request, env: Env): Promise<Response> {
   const token = new URL(req.url).searchParams.get('token') ?? '';
-  if (!/^[0-9a-f]{48}$/.test(token)) return html(simplePage('链接无效', '这个退订链接不完整或已失效。', env.SITE_URL), 400);
+  if (!/^[0-9a-f]{48}$/.test(token)) return html(simplePage('Invalid link', 'This unsubscribe link is incomplete or has expired.', env.SITE_URL), 400);
   const r = await env.DB.prepare(
     `UPDATE subscribers SET status = 'unsubscribed', unsubscribed_at = ? WHERE unsubscribe_token = ? AND status = 'verified'`,
   )
@@ -164,7 +164,7 @@ async function handleUnsubscribe(req: Request, env: Env): Promise<Response> {
     .run();
   const changed = (r.meta.changes ?? 0) > 0;
   return html(
-    simplePage(changed ? '已退订' : '已经退订过了', changed ? '你不会再收到科技日报。想回来时，随时在首页重新订阅。' : '这个邮箱当前没有在订阅中。', env.SITE_URL),
+    simplePage(changed ? 'Unsubscribed' : 'Already unsubscribed', changed ? 'You won\'t receive Tech Daily anymore. You can resubscribe anytime.' : 'This address isn\'t currently subscribed.', env.SITE_URL),
   );
 }
 
@@ -181,7 +181,7 @@ async function handleLatest(req: Request, env: Env): Promise<Response> {
     if (!issue) return json(req, env, { ok: false, error: 'no issues yet' }, 404);
     return json(req, env, { ok: true, issue_date: issue.issue_date, title: issue.title, digest: JSON.parse(issue.content_json) as Digest });
   }
-  if (!issue) return html(simplePage('还没有第一期', '第一期会在下一个工作日早上送达。', env.SITE_URL), 404);
+  if (!issue) return html(simplePage('No issues yet', 'The first issue arrives tomorrow morning.', env.SITE_URL), 404);
   return html(renderPage(issue.title, issue.html, env.SITE_URL), 200, { 'Cache-Control': 'public, max-age=300' });
 }
 
@@ -218,7 +218,7 @@ async function generateAndSend(env: Env, opts: { force?: boolean; send?: boolean
   const subs = await env.DB.prepare(`SELECT email, unsubscribe_token FROM subscribers WHERE status = 'verified' ORDER BY id`)
     .all<{ email: string; unsubscribe_token: string }>();
   const rows = subs.results ?? [];
-  const subject = `科技日报 ${issue.issue_date.slice(5).replace('-', '/')} · ${issue.title}`;
+  const subject = `Tech Daily · ${issue.title}`;
 
   let sent = 0;
   for (let i = 0; i < rows.length; i += BATCH_SIZE) {
@@ -263,9 +263,9 @@ async function sendAlert(env: Env, subject: string, detail: string): Promise<voi
   try {
     await sendOne(env, {
       to: [env.ALERT_EMAIL],
-      subject: `[科技日报] ${subject}`,
-      text: `${new Date().toISOString()}\n\n${detail}\n\n查看日志：npx wrangler tail`,
-      html: `<pre style="font:13px/1.5 ui-monospace,Menlo,monospace;white-space:pre-wrap">${esc(detail)}</pre><p>查看日志：<code>npx wrangler tail</code></p>`,
+      subject: `[Tech Daily] ${subject}`,
+      text: `${new Date().toISOString()}\n\n${detail}\n\nLogs: npx wrangler tail`,
+      html: `<pre style="font:13px/1.5 ui-monospace,Menlo,monospace;white-space:pre-wrap">${esc(detail)}</pre><p>Logs: <code>npx wrangler tail</code></p>`,
     });
   } catch (err) {
     console.error('alert send failed', err);
@@ -314,7 +314,7 @@ export default {
 
       if (path.startsWith('/api/')) return json(req, env, { ok: false, error: 'not found' }, 404);
       if (env.ASSETS) return env.ASSETS.fetch(req);
-      return html(simplePage('科技日报', '每天早上 8:30，一封中美科技要闻。', env.SITE_URL), 200);
+      return html(simplePage('Tech Daily', 'China and US AI, in five minutes a day.', env.SITE_URL), 200);
     } catch (e) {
       console.error('unhandled', e);
       return json(req, env, { ok: false, error: 'internal error' }, 500);
@@ -330,7 +330,7 @@ export default {
           console.log('cron done', r);
         } catch (e) {
           console.error('cron failed', e);
-          await sendAlert(env, 'cron 失败', String(e instanceof Error ? e.stack ?? e.message : e));
+          await sendAlert(env, 'cron failed', String(e instanceof Error ? e.stack ?? e.message : e));
         }
       })(),
     );

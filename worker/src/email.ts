@@ -49,14 +49,14 @@ export async function sendBatch(env: Env, mails: Omit<ResendEmail, 'from'>[]): P
 }
 
 export function verificationEmail(code: string, siteUrl: string): { subject: string; html: string; text: string } {
-  const subject = `${code} 是你的科技日报验证码`;
-  const text = `你的验证码是 ${code}，10 分钟内有效。\n\n如果不是你本人操作，忽略这封邮件即可。\n\n科技日报 · ${siteUrl}`;
-  const html = `<!doctype html><html lang="zh-CN"><body style="margin:0;padding:32px 16px;background:#f5f5f7;font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Helvetica Neue',Arial,sans-serif;color:#1d1d1f">
-<div style="max-width:420px;margin:0 auto;background:#fff;border-radius:16px;padding:32px 28px;text-align:center">
-  <p style="margin:0 0 8px;font-size:13px;color:#86868b;letter-spacing:.04em">科技日报</p>
-  <p style="margin:0 0 24px;font-size:17px">输入下面的验证码完成订阅</p>
-  <p style="margin:0 0 24px;font-size:40px;font-weight:600;letter-spacing:.3em;font-variant-numeric:tabular-nums">${code}</p>
-  <p style="margin:0;font-size:13px;color:#86868b;line-height:1.6">10 分钟内有效。<br>如果不是你本人操作，忽略这封邮件即可。</p>
+  const subject = `${code} is your Tech Daily code`;
+  const text = `Your code is ${code}. It expires in 10 minutes.\n\nIf you didn't request this, ignore this email.\n\nTech Daily · ${siteUrl}`;
+  const html = `<!doctype html><html lang="en"><body style="margin:0;padding:32px 16px;background:#f5f5f7;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Helvetica Neue',Helvetica,Arial,sans-serif;color:#1d1d1f">
+<div style="max-width:420px;margin:0 auto;background:#fff;border:1px solid #e5e5ea;border-radius:14px;padding:28px 24px;text-align:center">
+  <p style="margin:0 0 8px;font-size:13px;color:#86868b">Tech Daily</p>
+  <p style="margin:0 0 20px;font-size:16px">Enter this code to confirm your subscription</p>
+  <p style="margin:0 0 20px;font-size:36px;font-weight:600;letter-spacing:.25em;font-variant-numeric:tabular-nums">${code}</p>
+  <p style="margin:0;font-size:13px;color:#86868b;line-height:1.6">Expires in 10 minutes.<br>If you didn't request this, ignore this email.</p>
 </div>
 <p style="text-align:center;margin:20px 0 0;font-size:12px;color:#86868b"><a href="${siteUrl}" style="color:#86868b;text-decoration:none">${siteUrl.replace(/^https?:\/\//, '')}</a></p>
 </body></html>`;

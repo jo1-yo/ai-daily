@@ -1,176 +1,205 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>科技日报 · 每天 5 分钟，看懂中美 AI</title>
-<meta name="description" content="每天早上一封邮件：中美科技要闻、对学生和创业者意味着什么、以及可以立刻上手的新工具。">
-<meta property="og:title" content="科技日报">
-<meta property="og:description" content="每天 5 分钟，看懂中美 AI。">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231d1d1f'/%3E%3Ccircle cx='32' cy='32' r='10' fill='%23fff'/%3E%3C/svg%3E">
+<title>Tech Daily</title>
+<meta name="description" content="China and US AI, in five minutes a day. A free daily email.">
+<meta property="og:title" content="Tech Daily">
+<meta property="og:description" content="China and US AI, in five minutes a day.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231d1d1f'/%3E%3Ccircle cx='32' cy='32' r='9' fill='%23fff'/%3E%3C/svg%3E">
 <style>
   :root {
     --bg: #f5f5f7;
+    --card: #ffffff;
     --fg: #1d1d1f;
-    --muted: #86868b;
-    --muted-2: #515154;
-    --card: rgba(255, 255, 255, 0.72);
-    --border: rgba(0, 0, 0, 0.08);
+    --secondary: #6e6e73;
+    --tertiary: #86868b;
+    --line: #d2d2d7;
+    --line-soft: #e8e8ed;
     --accent: #0071e3;
-    --error: #d70015;
-    --ok: #1a7f37;
-    --input: rgba(255, 255, 255, 0.9);
+    --btn: #1d1d1f;
+    --btn-fg: #ffffff;
+    --error: #c0392b;
+    --ok: #1d1d1f;
+    --focus: rgba(0, 113, 227, .25);
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --bg: #000;
+      --bg: #000000;
+      --card: #1c1c1e;
       --fg: #f5f5f7;
-      --muted: #86868b;
-      --muted-2: #a1a1a6;
-      --card: rgba(29, 29, 31, 0.72);
-      --border: rgba(255, 255, 255, 0.12);
+      --secondary: #a1a1a6;
+      --tertiary: #86868b;
+      --line: #3a3a3c;
+      --line-soft: #2c2c2e;
       --accent: #2997ff;
-      --error: #ff453a;
-      --ok: #30d158;
-      --input: rgba(44, 44, 46, 0.9);
+      --btn: #f5f5f7;
+      --btn-fg: #000000;
+      --error: #ff6b5e;
+      --ok: #f5f5f7;
+      --focus: rgba(41, 151, 255, .3);
     }
   }
   * { box-sizing: border-box; }
-  html, body { margin: 0; height: 100%; }
+  html, body { margin: 0; }
   body {
     background: var(--bg);
     color: var(--fg);
-    font-family: -apple-system, BlinkMacSystemFont, "SF Pro SC", "PingFang SC", "Helvetica Neue", Arial, sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", Helvetica, Arial, sans-serif;
     -webkit-font-smoothing: antialiased;
+    font-size: 15px;
+    line-height: 1.5;
+    min-height: 100dvh;
     display: flex;
     flex-direction: column;
-    min-height: 100dvh;
     padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
-  }
-  .glow {
-    position: fixed; inset: 0; z-index: -1; pointer-events: none;
-    background:
-      radial-gradient(60% 50% at 20% 10%, rgba(0,113,227,.10), transparent 70%),
-      radial-gradient(50% 40% at 85% 90%, rgba(255,149,0,.10), transparent 70%);
   }
   main { flex: 1; display: flex; align-items: center; justify-content: center; }
   .card {
-    width: 100%; max-width: 440px;
+    width: 100%;
+    max-width: 400px;
     background: var(--card);
-    backdrop-filter: saturate(180%) blur(24px);
-    -webkit-backdrop-filter: saturate(180%) blur(24px);
-    border: 1px solid var(--border);
-    border-radius: 24px;
-    padding: 40px 32px 32px;
-    box-shadow: 0 10px 40px rgba(0,0,0,.06);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 28px 24px 24px;
+    animation: fade .3s ease-out;
   }
-  .brand { font-size: 13px; letter-spacing: .08em; color: var(--muted); margin: 0 0 14px; }
-  h1 { font-size: 34px; line-height: 1.15; font-weight: 700; letter-spacing: -.02em; margin: 0 0 12px; }
-  .pitch { font-size: 17px; line-height: 1.55; color: var(--muted-2); margin: 0 0 28px; }
+  @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { .card, .step { animation: none; } }
+
+  .brand { display: flex; align-items: center; gap: 10px; margin: 0 0 20px; }
+  .mark { width: 28px; height: 28px; border-radius: 7px; background: var(--fg); position: relative; flex: none; }
+  .mark::after { content: ""; position: absolute; inset: 0; margin: auto; width: 9px; height: 9px; border-radius: 50%; background: var(--card); }
+  .brand strong { font-size: 15px; font-weight: 600; letter-spacing: -.01em; }
+
+  h1 { font-size: 22px; line-height: 1.25; font-weight: 600; letter-spacing: -.02em; margin: 0 0 6px; }
+  .sub { font-size: 15px; color: var(--secondary); margin: 0 0 20px; }
+
+  .features { list-style: none; margin: 0 0 22px; padding: 0; border-top: 1px solid var(--line-soft); }
+  .features li { display: flex; align-items: center; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--line-soft); font-size: 14px; }
+  .features svg { width: 16px; height: 16px; flex: none; color: var(--secondary); }
+
   form { margin: 0; }
-  .field { display: flex; gap: 8px; }
+  label { display: block; font-size: 12px; color: var(--secondary); margin: 0 0 6px; }
+  .row { display: flex; gap: 8px; }
   input {
     flex: 1; min-width: 0;
-    height: 48px; padding: 0 16px;
-    font: inherit; font-size: 17px; color: var(--fg);
-    background: var(--input);
-    border: 1px solid var(--border);
-    border-radius: 12px;
+    height: 42px; padding: 0 12px;
+    font: inherit; font-size: 15px; color: var(--fg);
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 10px;
     outline: none;
+    appearance: none;
     transition: border-color .15s, box-shadow .15s;
   }
-  input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(0,113,227,.18); }
-  input[inputmode="numeric"] { letter-spacing: .3em; text-align: center; font-variant-numeric: tabular-nums; }
-  button {
-    height: 48px; padding: 0 18px;
-    font: inherit; font-size: 16px; font-weight: 600;
-    color: #fff; background: var(--fg);
-    border: 0; border-radius: 12px; cursor: pointer;
-    white-space: nowrap;
-    transition: opacity .15s, transform .1s;
+  input::placeholder { color: var(--tertiary); }
+  input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--focus); }
+  input.code { letter-spacing: .28em; text-align: center; font-variant-numeric: tabular-nums; font-size: 18px; }
+  button.primary {
+    height: 42px; padding: 0 16px;
+    font: inherit; font-size: 14px; font-weight: 600;
+    color: var(--btn-fg); background: var(--btn);
+    border: 0; border-radius: 10px; cursor: pointer;
+    white-space: nowrap; flex: none;
+    transition: opacity .15s;
   }
-  @media (prefers-color-scheme: dark) { button { color: #000; } }
-  button:disabled { opacity: .45; cursor: default; }
-  button:not(:disabled):active { transform: scale(.98); }
-  .hint { font-size: 13px; line-height: 1.6; color: var(--muted); margin: 14px 0 0; min-height: 1.6em; }
-  .hint.error { color: var(--error); }
-  .hint.ok { color: var(--ok); }
-  .link { color: var(--accent); text-decoration: none; cursor: pointer; background: none; border: 0; padding: 0; font: inherit; font-size: 13px; height: auto; font-weight: 500; }
+  button.primary:disabled { opacity: .4; cursor: default; }
+  button.link { background: none; border: 0; padding: 0; font: inherit; font-size: inherit; color: var(--accent); cursor: pointer; }
+  a.link { color: var(--accent); text-decoration: none; }
+
+  .note { font-size: 12px; color: var(--tertiary); margin: 10px 0 0; min-height: 18px; }
+  .note.error { color: var(--error); }
+  .note.ok { color: var(--ok); }
+
   .step { display: none; }
-  .step.active { display: block; animation: rise .25s ease-out; }
-  @keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-  .success h2 { font-size: 24px; margin: 0 0 8px; letter-spacing: -.01em; }
-  .success p { color: var(--muted-2); line-height: 1.6; margin: 0 0 22px; font-size: 16px; }
-  .check { width: 44px; height: 44px; border-radius: 50%; background: var(--ok); color: #fff; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 16px; }
-  footer { text-align: center; font-size: 12px; color: var(--muted); padding-top: 20px; }
-  footer a { color: var(--muted); text-decoration: none; }
-  footer a:hover { color: var(--fg); }
+  .step.active { display: block; animation: fade .25s ease-out; }
+
+  .done-list { list-style: none; margin: 0 0 20px; padding: 0; border-top: 1px solid var(--line-soft); }
+  .done-list li { display: flex; justify-content: space-between; gap: 16px; padding: 11px 0; border-bottom: 1px solid var(--line-soft); font-size: 14px; }
+  .done-list span:last-child { color: var(--secondary); text-align: right; }
+
+  footer { text-align: center; font-size: 12px; color: var(--tertiary); padding-top: 18px; }
+  footer a { color: var(--tertiary); text-decoration: none; }
+
   @media (max-width: 420px) {
-    .card { padding: 32px 22px 26px; border-radius: 20px; }
-    h1 { font-size: 30px; }
-    .pitch { font-size: 16px; }
-    .field { flex-direction: column; }
-    button { width: 100%; }
+    .card { max-width: none; padding: 24px 20px 20px; border-radius: 12px; }
+    h1 { font-size: 21px; }
   }
 </style>
 </head>
 <body>
-<div class="glow"></div>
 <main>
-  <section class="card" id="card">
-    <p class="brand">科技日报</p>
+  <section class="card" id="card" aria-live="polite">
+    <div class="brand"><span class="mark" aria-hidden="true"></span><strong>Tech Daily</strong></div>
 
-    <!-- 第一步：邮箱 -->
+    <!-- Step 1: email -->
     <div class="step active" id="step-email">
-      <h1>每天 5 分钟，<br>看懂中美 AI。</h1>
-      <p class="pitch">每天早上一封邮件：发生了什么、对学生和创业者意味着什么、有什么新工具可以立刻上手。</p>
+      <h1>China + US AI, in five minutes a day.</h1>
+      <p class="sub">One email every morning. Here's what you get.</p>
+      <ul class="features">
+        <li><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6.25"/><path d="M8 4.5V8l2.5 1.5"/></svg>Daily at 7:30am ET</li>
+        <li><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6.25"/><path d="M1.75 8h12.5M8 1.75c2 2 2 10.5 0 12.5M8 1.75c-2 2-2 10.5 0 12.5"/></svg>China and US coverage</li>
+        <li><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12.5l10-9M3 3.5h10v10"/></svg>A "so what" on every item</li>
+        <li><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 9.5l3-3M7 4.5l1.5-1.5a2.5 2.5 0 013.5 3.5L10.5 8M9 11.5L7.5 13a2.5 2.5 0 01-3.5-3.5L5.5 8"/></svg>Try-it links for new tools</li>
+        <li><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="5.5" r="2.75"/><path d="M2.75 14a5.25 5.25 0 0110.5 0"/></svg>What top AI people on X are doing</li>
+        <li><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3 3 7-7"/></svg>Free. One-click unsubscribe.</li>
+      </ul>
       <form id="form-email" novalidate>
-        <div class="field">
-          <input id="email" type="email" name="email" placeholder="你的邮箱" autocomplete="email" inputmode="email" required>
-          <button type="submit" id="btn-email">订阅</button>
+        <label for="email">Email</label>
+        <div class="row">
+          <input id="email" type="email" name="email" placeholder="you@example.com" autocomplete="email" inputmode="email" required>
+          <button type="submit" class="primary" id="btn-email">Subscribe</button>
         </div>
-        <p class="hint" id="hint-email">免费。随时一键退订。</p>
+        <p class="note" id="note-email">We'll send a 6-digit code to confirm.</p>
       </form>
     </div>
 
-    <!-- 第二步：验证码 -->
+    <!-- Step 2: code -->
     <div class="step" id="step-code">
-      <h1>查收验证码</h1>
-      <p class="pitch">我们发了一个 6 位验证码到 <strong id="email-echo"></strong>。10 分钟内有效。</p>
+      <h1>Check your inbox.</h1>
+      <p class="sub">We sent a code to <strong id="email-echo"></strong>.</p>
       <form id="form-code" novalidate>
-        <div class="field">
-          <input id="code" type="text" name="code" placeholder="······" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="one-time-code" required>
-          <button type="submit" id="btn-code">确认</button>
+        <label for="code">6-digit code</label>
+        <div class="row">
+          <input id="code" class="code" type="text" name="code" placeholder="000000" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="one-time-code" required>
+          <button type="submit" class="primary" id="btn-code">Confirm</button>
         </div>
-        <p class="hint" id="hint-code">没收到？看看垃圾邮件，或 <button type="button" class="link" id="btn-back">换个邮箱</button></p>
+        <p class="note" id="note-code">Expires in 10 minutes. <button type="button" class="link" id="btn-back">Use a different email</button></p>
       </form>
     </div>
 
-    <!-- 第三步：成功 -->
-    <div class="step success" id="step-done">
-      <div class="check" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></div>
-      <h2>订阅成功</h2>
-      <p>第一封日报明天早上到。先看看今天这一期？</p>
-      <a class="link" id="link-latest" href="/api/latest" style="font-size:16px">阅读最新一期 →</a>
+    <!-- Step 3: done -->
+    <div class="step" id="step-done">
+      <h1>You're in.</h1>
+      <p class="sub">Here's what happens next.</p>
+      <ul class="done-list">
+        <li><span>First issue</span><span>Tomorrow, 7:30am ET</span></li>
+        <li><span>From</span><span>Tech Daily</span></li>
+        <li><span>Unsubscribe</span><span>One click, any issue</span></li>
+      </ul>
+      <a class="link" id="link-latest" href="/api/latest">Read the latest issue →</a>
     </div>
   </section>
 </main>
 <footer>
-  <a id="footer-latest" href="/api/latest">最新一期</a>
+  <a id="footer-latest" href="/api/latest">Latest issue</a>
   &nbsp;·&nbsp;
   <a href="https://imjane.top" rel="noopener">Jane Zhang</a>
 </footer>
 
 <script>
 (() => {
-  // 若落地页与 Worker 同域部署（推荐，由 Worker 的 assets 托管），留空即可；
-  // 若单独部署在 GitHub Pages，填 Worker 地址，如 "https://tech-daily.xxx.workers.dev"。
+  // Leave empty when the Worker serves this page (same origin).
+  // If hosted elsewhere (e.g. GitHub Pages), set to the Worker URL, e.g. "https://tech-daily.xxx.workers.dev".
   const API_BASE = '';
 
   const $ = (id) => document.getElementById(id);
   const steps = { email: $('step-email'), code: $('step-code'), done: $('step-done') };
   const show = (name) => Object.entries(steps).forEach(([k, el]) => el.classList.toggle('active', k === name));
-  const hint = (el, msg, kind) => { el.textContent = msg; el.className = 'hint' + (kind ? ' ' + kind : ''); };
+  const note = (el, msg, kind) => { el.textContent = msg; el.className = 'note' + (kind ? ' ' + kind : ''); };
+  const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
   let email = '';
 
@@ -182,7 +211,7 @@
     });
     let data = {};
     try { data = await res.json(); } catch {}
-    if (!res.ok || !data.ok) throw new Error(data.error || '网络开小差了，请稍后再试');
+    if (!res.ok || !data.ok) throw new Error(data.error || 'Something went wrong. Try again.');
     return data;
   }
 
@@ -191,27 +220,32 @@
     $('footer-latest').href = API_BASE + '/api/latest';
   }
 
+  const codeNoteDefault = () => {
+    $('note-code').innerHTML = 'Expires in 10 minutes. <button type="button" class="link" id="btn-back">Use a different email</button>';
+    $('note-code').className = 'note';
+    $('btn-back').addEventListener('click', () => { show('email'); note($('note-email'), "We'll send a 6-digit code to confirm."); $('email').focus(); });
+  };
+  codeNoteDefault();
+
   $('form-email').addEventListener('submit', async (e) => {
     e.preventDefault();
     const input = $('email');
     const value = input.value.trim();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value)) { hint($('hint-email'), '邮箱格式好像不对', 'error'); input.focus(); return; }
+    if (!EMAIL_RE.test(value)) { note($('note-email'), 'Enter a valid email address.', 'error'); input.focus(); return; }
     const btn = $('btn-email');
-    btn.disabled = true; hint($('hint-email'), '正在发送验证码…');
+    btn.disabled = true; note($('note-email'), 'Sending code…');
     try {
       const data = await post('/api/subscribe', { email: value });
       email = value;
-      if (data.already) { hint($('hint-email'), '这个邮箱已经在订阅中了', 'ok'); return; }
+      if (data.already) { note($('note-email'), 'This address is already subscribed.', 'ok'); return; }
       $('email-echo').textContent = email;
       $('code').value = '';
-      hint($('hint-code'), '', '');
-      $('hint-code').innerHTML = '没收到？看看垃圾邮件，或 <button type="button" class="link" id="btn-back">换个邮箱</button>';
-      bindBack();
+      codeNoteDefault();
       show('code');
       setTimeout(() => $('code').focus(), 50);
       if (data.dev_code) console.log('[dev] code =', data.dev_code);
     } catch (err) {
-      hint($('hint-email'), err.message, 'error');
+      note($('note-email'), err.message, 'error');
     } finally {
       btn.disabled = false;
     }
@@ -220,30 +254,24 @@
   $('form-code').addEventListener('submit', async (e) => {
     e.preventDefault();
     const code = $('code').value.replace(/\D/g, '');
-    if (code.length !== 6) { hint($('hint-code'), '请输入 6 位数字验证码', 'error'); $('code').focus(); return; }
+    if (code.length !== 6) { note($('note-code'), 'Enter the 6-digit code.', 'error'); $('code').focus(); return; }
     const btn = $('btn-code');
-    btn.disabled = true; hint($('hint-code'), '验证中…');
+    btn.disabled = true; note($('note-code'), 'Checking…');
     try {
       await post('/api/verify', { email, code });
       show('done');
     } catch (err) {
-      hint($('hint-code'), err.message, 'error');
+      note($('note-code'), err.message, 'error');
     } finally {
       btn.disabled = false;
     }
   });
 
-  // 输入满 6 位自动提交
+  // Auto-submit once six digits are entered
   $('code').addEventListener('input', (e) => {
     e.target.value = e.target.value.replace(/\D/g, '').slice(0, 6);
     if (e.target.value.length === 6) $('form-code').requestSubmit();
   });
-
-  function bindBack() {
-    const b = $('btn-back');
-    if (b) b.addEventListener('click', () => { show('email'); hint($('hint-email'), '免费。随时一键退订。'); $('email').focus(); });
-  }
-  bindBack();
 })();
 </script>
 </body>
