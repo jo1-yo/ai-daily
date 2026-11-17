@@ -26,7 +26,7 @@ export function sampleDigest(date: string): Digest {
           {
             title: '某视频生成工具上线角色一致性功能',
             summary: '新功能允许上传参考图锁定角色外观，跨镜头保持一致，面向创作者开放测试。',
-            takeaway: '对做 AI 短片的团队是刚需；值得对比自己产品的实现路径。',
+            takeaway: '对做 AI 短片的人是刚需；可以拿来试试角色跨镜头能不能稳住。',
             source_url: 'https://example.com/news/video-consistency',
             source_date: date,
             try_url: 'https://example.com/try',
@@ -58,7 +58,7 @@ export function sampleDigest(date: string): Digest {
           {
             title: '某国发布 AI 生成内容标识新规征求意见稿',
             summary: '要求 AI 生成的图片与视频加显式标识，并保留元数据水印。',
-            takeaway: '做视频生成产品的，导出链路要提前预留标识与元数据写入。',
+            takeaway: '用 AI 做图做视频发到平台的，要留意标识要求会变成硬规定。',
             source_url: 'https://example.com/policy/ai-label',
             source_date: date,
           },
