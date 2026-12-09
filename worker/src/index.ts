@@ -291,13 +291,18 @@ async function generateAndSend(env: Env, opts: { force?: boolean; send?: boolean
     }
 
     const digest = JSON.parse(issue.content_json) as Digest;
-    const subs = await env.DB.prepare(`SELECT email, unsubscribe_token FROM subscribers WHERE status = 'verified' AND lang = ? ORDER BY id`)
-      .bind(lang)
+    // Only subscribers who haven't had this issue yet: a run after failed batches retries just the missed ones.
+    // Regenerating an issue (force) gives it a new created_at, so everyone gets the new version.
+    const subs = await env.DB.prepare(
+      `SELECT email, unsubscribe_token FROM subscribers WHERE status = 'verified' AND lang = ? AND (last_sent_at IS NULL OR last_sent_at < ?) ORDER BY id`,
+    )
+      .bind(lang, issue.created_at)
       .all<{ email: string; unsubscribe_token: string }>();
     const rows = subs.results ?? [];
     const subject = t(lang).issueSubject(issue.title);
 
     let sent = 0;
+    const failures: string[] = [];
     for (let i = 0; i < rows.length; i += BATCH_SIZE) {
       const chunk = rows.slice(i, i + BATCH_SIZE);
       const mails = chunk.map((sub) => {
@@ -314,11 +319,27 @@ async function generateAndSend(env: Env, opts: { force?: boolean; send?: boolean
       await env.DB.prepare('INSERT INTO send_log (issue_id, batch_index, recipients, ok, detail, created_at) VALUES (?, ?, ?, ?, ?, ?)')
         .bind(issue.id, i / BATCH_SIZE, chunk.length, r.ok ? 1 : 0, r.detail.slice(0, 1000), now())
         .run();
-      if (r.ok) sent += chunk.length;
+      if (r.ok) {
+        sent += chunk.length;
+        const at = now();
+        await env.DB.batch(chunk.map((sub) => env.DB.prepare('UPDATE subscribers SET last_sent_at = ? WHERE email = ?').bind(at, sub.email)));
+      } else {
+        failures.push(`batch ${i / BATCH_SIZE} (${chunk.length} recipients): ${r.detail.slice(0, 300)}`);
+      }
     }
-    await env.DB.prepare('UPDATE issues SET sent_at = ?, sent_count = ? WHERE id = ?').bind(now(), sent, issue.id).run();
-    await env.DB.prepare(`UPDATE subscribers SET last_sent_at = ? WHERE status = 'verified' AND lang = ?`).bind(now(), lang).run();
-    result[lang] = { title: issue.title, sent, total: rows.length };
+    const failed = rows.length - sent;
+    // sent_at only once everyone has it; otherwise the issue stays unsent and the next run retries the rest
+    await env.DB.prepare('UPDATE issues SET sent_at = ?, sent_count = sent_count + ? WHERE id = ?')
+      .bind(failed ? null : now(), sent, issue.id)
+      .run();
+    result[lang] = { title: issue.title, sent, total: rows.length, ...(failed ? { failed } : {}) };
+    if (failed) {
+      await sendAlert(
+        env,
+        `send failed: ${ymd}/${lang}, ${failed} of ${rows.length} not sent`,
+        `${failures.join('\n')}\n\nThe issue is left unsent. Run POST /api/admin/generate?lang=${lang} (without force) to retry only the missed recipients.`,
+      );
+    }
   }
   return result;
 }
