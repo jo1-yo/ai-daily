@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AI Daily</title>
+<meta name="description" content="One email a day: what every frontier AI lab is doing. OpenAI to DeepSeek, US and China, five minutes. Free, in English or Chinese.">
+<meta property="og:title" content="AI Daily">
+<meta property="og:description" content="One email a day: what every frontier AI lab is doing.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28' fill='none' stroke='%231d1d1f' stroke-width='2'%3E%3Ccircle cx='14' cy='14' r='10'/%3E%3Cpath d='M14 4a10 10 0 0 0 0 20z' fill='%231d1d1f' stroke='none'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #f5f5f7; --card: #ffffff; --fg: #1d1d1f;
+    --secondary: #6e6e73; --tertiary: #86868b;
+    --line: #d2d2d7; --line-soft: #e8e8ed;
+    --accent: #0071e3; --btn: #1d1d1f; --btn-fg: #ffffff;
+    --error: #c0392b; --focus: rgba(0, 113, 227, .22);
+    --shadow: 0 1px 2px rgba(0, 0, 0, .05), 0 8px 24px rgba(0, 0, 0, .07);
+    --shadow-pressed: 0 1px 2px rgba(0, 0, 0, .05), 0 4px 12px rgba(0, 0, 0, .06);
+    --shadow-hover: 0 2px 4px rgba(0, 0, 0, .05), 0 16px 40px rgba(0, 0, 0, .10);
+    --btn-shadow: 0 1px 2px rgba(0, 0, 0, .14);
+    --inset: inset 0 1px 0 rgba(255, 255, 255, 0);  /* light: no highlight (a transparent one keeps the shorthand valid) */
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #000000; --card: #1c1c1e; --fg: #f5f5f7;
+      --secondary: #a1a1a6; --tertiary: #86868b;
+      --line: #3a3a3c; --line-soft: #2c2c2e;
+      --accent: #2997ff; --btn: #f5f5f7; --btn-fg: #000000;
+      --error: #ff6b5e; --focus: rgba(41, 151, 255, .28);
+      --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 8px 24px rgba(0, 0, 0, .45);
+      --shadow-pressed: 0 1px 2px rgba(0, 0, 0, .4), 0 4px 12px rgba(0, 0, 0, .4);
+      --shadow-hover: 0 2px 4px rgba(0, 0, 0, .4), 0 16px 40px rgba(0, 0, 0, .55);
+      --btn-shadow: 0 1px 2px rgba(0, 0, 0, .4);
+      --inset: inset 0 1px 0 rgba(255, 255, 255, .07);
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--bg); color: var(--fg);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "PingFang SC", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    font-size: 15px; line-height: 1.5;
+    min-height: 100dvh; display: flex; flex-direction: column;
+    padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
+  }
+  main { flex: 1; display: flex; align-items: center; justify-content: center; }
+  .card {
+    width: 100%; max-width: 400px;
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+    padding: 24px 24px;
+    box-shadow: var(--shadow), var(--inset);
+    --rx: 0deg; --ry: 0deg; --tz: 0px;
+    transform: perspective(900px) rotateY(var(--rx)) rotateX(var(--ry)) translateZ(var(--tz));
+    transform-style: preserve-3d;
+    transition: transform .15s ease-out, box-shadow .2s ease-out;
+    will-change: transform;
+  }
+  .card.tilting { box-shadow: var(--shadow-hover), var(--inset); }
+  .card:active { --tz: -14px; box-shadow: var(--shadow-pressed), var(--inset); }
+  @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) {
+    .step { animation: none; }
+    .card, .seg button, button.primary, input { transition: none; }
+    .card, .card:active { transform: none; --tz: 0px; }
+    button.primary:active:not(:disabled), .seg button:active { transform: none; }
+  }
+
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 20px; }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .mark { width: 26px; height: 26px; flex: none; color: var(--fg); display: block; }
+  .brand strong { font-size: 15px; font-weight: 600; letter-spacing: -.01em; }
+
+  .seg { display: inline-flex; flex: none; border: 1px solid var(--line); border-radius: 9px; overflow: hidden; white-space: nowrap; }
+  .seg button { position: relative; height: 32px; padding: 0 12px; font: inherit; font-size: 13px; font-weight: 500; color: var(--secondary); background: none; border: 0; cursor: pointer; transition: transform .12s ease-out, background-color .12s ease-out; }
+  .seg button::after { content: ""; position: absolute; inset: -4px 0; }  /* 40px tap target */
+  .seg button[aria-pressed="true"] { background: var(--fg); color: var(--card); }
+  .seg button:active { transform: scale(.97); }
+
+  h1 { font-size: 22px; line-height: 1.25; font-weight: 600; letter-spacing: -.02em; margin: 0 0 6px; }
+  .sub { font-size: 15px; color: var(--secondary); margin: 0 0 18px; }
+
+  .features { list-style: none; margin: 0 0 14px; padding: 0; border-top: 1px solid var(--line-soft); }
+  .features li { display: flex; align-items: center; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--line-soft); font-size: 14px; }
+  .features svg { width: 16px; height: 16px; flex: none; color: var(--secondary); }
+
+  .sources { margin: -4px 0 18px; }
+  .sources p { margin: 0 0 6px; font-size: 13px; line-height: 1.55; color: var(--tertiary); overflow-wrap: anywhere; }
+  .sources p.summary { margin: 0; }
+  .sources p.summary span { font-weight: 400; color: var(--tertiary); min-width: 0; margin: 0; }
+  .sources #sources-detail { margin-top: 8px; }
+  .sources #sources-detail span { display: inline-block; min-width: 48px; margin-right: 6px; font-weight: 600; color: var(--secondary); }
+  .sources button.link { position: relative; font-size: 13px; }
+  .sources button.link::after { content: ""; position: absolute; inset: -12px -8px; }  /* 40px tap target */
+
+  form { margin: 0; }
+  label { display: block; font-size: 12px; color: var(--secondary); margin: 0 0 6px; }
+  .row { display: flex; gap: 8px; }
+  input {
+    flex: 1; min-width: 0; height: 42px; padding: 0 12px;
+    font: inherit; font-size: 15px; color: var(--fg);
+    background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+    outline: none; appearance: none; transition: border-color .15s, box-shadow .15s;
+  }
+  input::placeholder { color: var(--tertiary); }
+  input:focus { border-color: var(--secondary); box-shadow: 0 0 0 3px var(--focus); }
+  input.code { letter-spacing: .28em; text-align: center; font-variant-numeric: tabular-nums; font-size: 18px; }
+  button.primary, a.primary {
+    height: 42px; padding: 0 16px; font: inherit; font-size: 14px; font-weight: 600;
+    color: var(--btn-fg); background: var(--btn); border: 0; border-radius: 10px;
+    cursor: pointer; white-space: nowrap; flex: none;
+    box-shadow: var(--btn-shadow);
+    transition: transform .12s ease-out, box-shadow .12s ease-out, opacity .15s;
+  }
+  a.primary { display: inline-flex; align-items: center; text-decoration: none; }
+  button.primary:active:not(:disabled), a.primary:active { transform: scale(.97); box-shadow: none; }
+  button.primary:disabled { opacity: .4; cursor: default; box-shadow: none; }
+  button.link { background: none; border: 0; padding: 0; font: inherit; font-size: inherit; color: var(--accent); cursor: pointer; }
+  a.link { color: var(--accent); text-decoration: none; }
+
+  .note { font-size: 12px; color: var(--tertiary); margin: 10px 0 0; min-height: 18px; }
+  .note.error { color: var(--error); }
+  .note.ok { color: var(--fg); }
+
+  .step { display: none; }
+  .step.active { display: block; animation: fade .25s ease-out; }
+  .step.active.first { animation: none; }  /* no animation on first paint; later step changes fade */
+
+  .done-list { list-style: none; margin: 0 0 18px; padding: 0; border-top: 1px solid var(--line-soft); }
+  .done-list li { display: flex; justify-content: space-between; gap: 16px; padding: 11px 0; border-bottom: 1px solid var(--line-soft); font-size: 14px; }
+  .done-list span:last-child { color: var(--secondary); text-align: right; }
+
+  .more { margin: 16px 0 0; font-size: 13px; }
+  footer { text-align: center; font-size: 12px; color: var(--tertiary); padding-top: 18px; }
+  footer a { color: var(--secondary); text-decoration: none; }
+
+  @media (max-width: 420px) {
+    .card { max-width: none; padding: 20px 20px; border-radius: 12px; }
+    h1 { font-size: 21px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <section class="card" id="card" aria-live="polite">
+    <div class="top">
+      <div class="brand"><svg class="mark" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="14" cy="14" r="10"/><path d="M14 4a10 10 0 0 0 0 20z" fill="currentColor" stroke="none"/></svg><strong data-i18n="brand">AI Daily</strong></div>
+      <div class="seg" role="group" aria-label="Language">
+        <button type="button" data-lang="en" aria-pressed="true">English</button>
+        <button type="button" data-lang="zh" aria-pressed="false">中文</button>
+      </div>
+    </div>
+
+    <!-- Step 1: email -->
+    <div class="step active first" id="step-email">
+      <h1 data-i18n="headline">One email a day: what every frontier AI lab is doing.</h1>
+      <p class="sub" data-i18n="sub">OpenAI to DeepSeek. US and China. Five minutes.</p>
+      <ul class="features">
+        <li><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6.25"/><path d="M8 4.5V8l2.5 1.5"/></svg><span data-i18n="f1">Daily at 7:30am ET</span></li>
+        <li><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6.25"/><path d="M1.75 8h12.5M8 1.75c2 2 2 10.5 0 12.5M8 1.75c-2 2-2 10.5 0 12.5"/></svg><span data-i18n="f2">Frontier labs in the US and China</span></li>
+        <li><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12.5l10-9M3 3.5h10v10"/></svg><span data-i18n="f3">A "so what" on every item</span></li>
+        <li><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 9.5l3-3M7 4.5l1.5-1.5a2.5 2.5 0 013.5 3.5L10.5 8M9 11.5L7.5 13a2.5 2.5 0 01-3.5-3.5L5.5 8"/></svg><span data-i18n="f4">Try-it links for new tools</span></li>
+        <li><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="5.5" r="2.75"/><path d="M2.75 14a5.25 5.25 0 0110.5 0"/></svg><span data-i18n="f5">What top AI people on X are doing</span></li>
+        <li><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3 3 7-7"/></svg><span data-i18n="f6">Free. One-click unsubscribe.</span></li>
+      </ul>
+      <div class="sources">
+        <p class="summary"><span data-i18n="srcSummary">Sources: 13 labs · 9 outlets · 12 X accounts</span> <button type="button" class="link" id="btn-sources" aria-expanded="false" aria-controls="sources-detail" data-i18n="srcShow">Show</button></p>
+        <div id="sources-detail" hidden>
+        <p><span data-i18n="srcLabs">Labs</span>OpenAI, Anthropic, Google DeepMind, Meta AI, xAI, Mistral · DeepSeek, Qwen (Alibaba), Kimi (Moonshot), ByteDance Seed, Zhipu, MiniMax, StepFun</p>
+        <p><span data-i18n="srcPress">Press</span>Bloomberg, The Information, TechCrunch, The Verge, Hacker News · 36氪, 晚点LatePost, 机器之心, 量子位</p>
+        <p><span data-i18n="srcX">On X</span>@karpathy, @sama, @gdb, @ylecun, @DrJimFan, @emollick, @swyx, @simonw, @_akhaliq, @OfficialLoganK, @dotey, @op7418</p>
+        </div>
+      </div>
+      <div class="row">
+        <a class="primary" id="btn-repo" href="https://github.com/jo1-yo/ai-daily" rel="noopener" data-i18n="cta">Get it on GitHub</a>
+      </div>
+      <p class="note" data-i18n="ctaNote">Bring your own Anthropic and Resend keys. About $1 a day.</p>
+      <p class="more"><a class="link" id="footer-latest" href="/api/latest?lang=en" data-i18n="latest">Read the latest issue →</a></p>
+    </div>
+
+  </section>
+</main>
+<footer>
+  <span data-i18n="creator">Creator:</span> <a href="https://imjane.top/" rel="noopener">Jane Zhang</a>
+</footer>
+
+<script>
+(() => {
+  // Leave empty when the Worker serves this page (same origin).
+  // If hosted elsewhere (e.g. GitHub Pages), set to the Worker URL, e.g. "https://tech-daily.xxx.workers.dev".
+  const API_BASE = '';
+
+  const COPY = {
+    en: {
+      brand: 'AI Daily',
+      headline: 'One email a day: what every frontier AI lab is doing.',
+      sub: 'Open source. Deploy it with your own keys and it lands in your inbox every morning.',
+      f1: 'Runs on the Cloudflare free tier', f2: 'Frontier labs in the US and China', f3: 'A "so what" on every item',
+      f4: 'Try-it links for new tools', f5: 'What top AI people on X are doing', f6: 'English and Chinese editions',
+      cta: 'Get it on GitHub', ctaNote: 'Bring your own Anthropic and Resend keys. About $1 a day.',
+      emailLabel: 'Email', subscribe: 'Subscribe', emailNote: "We'll send a 6-digit code to confirm.",
+      invalidEmail: 'Enter a valid email address.', sending: 'Sending code…', already: 'This address is already subscribed.',
+      codeHeadline: 'Check your inbox.', codeSub: 'We sent a code to', codeLabel: '6-digit code', confirm: 'Confirm',
+      codeNote: 'Expires in 10 minutes.', changeEmail: 'Use a different email', needCode: 'Enter the 6-digit code.', checking: 'Checking…',
+      doneHeadline: "You're in.", doneSub: "Here's what happens next.",
+      d1k: 'First issue', d1v: 'Tomorrow, 7:30am ET', d2k: 'Language', d3k: 'Unsubscribe', d3v: 'One click, any issue',
+      readLatest: 'Read the latest issue →', latest: 'Read the latest issue →', langName: 'English',
+      creator: 'Creator:', srcLabs: 'Labs', srcPress: 'Press', srcX: 'On X',
+      srcSummary: 'Sources: 13 labs · 9 outlets · 12 X accounts', srcShow: 'Show', srcHide: 'Hide',
+      generic: 'Something went wrong. Try again.',
+    },
+    zh: {
+      brand: 'AI 日报',
+      headline: '每天一封邮件，看完所有 frontier AI 公司在干什么。',
+      sub: '开源项目。用你自己的 key 部署，每天早上自动发到你的邮箱。',
+      f1: '跑在 Cloudflare 免费额度上', f2: '中美 frontier labs 的最新进展', f3: '每条都有「意味着什么」',
+      f4: '新工具附「去试试」链接', f5: 'AI 圈大 V 在 X 上说了什么', f6: '中英双语两个版本',
+      cta: '去 GitHub 获取', ctaNote: '自备 Anthropic 和 Resend 的 API key，每天约 1 美元。',
+      emailLabel: '邮箱', subscribe: '订阅', emailNote: '我们会发一个 6 位验证码。',
+      invalidEmail: '请输入正确的邮箱。', sending: '发送中…', already: '这个邮箱已经在订阅中。',
+      codeHeadline: '查收验证码', codeSub: '验证码已发到', codeLabel: '6 位验证码', confirm: '确认',
+      codeNote: '10 分钟内有效。', changeEmail: '换个邮箱', needCode: '请输入 6 位验证码。', checking: '验证中…',
+      doneHeadline: '订阅成功', doneSub: '接下来：',
+      d1k: '第一期', d1v: '明天 20:30 送达', d2k: '语言', d3k: '退订', d3v: '每封邮件底部一键退订',
+      readLatest: '阅读最新一期 →', latest: '阅读最新一期 →', langName: '中文',
+      creator: '作者：', srcLabs: '实验室', srcPress: '媒体', srcX: 'X 上',
+      srcSummary: '来源：13 家实验室 · 9 家媒体 · 12 个 X 账号', srcShow: '展开', srcHide: '收起',
+      generic: '出了点问题，请重试。',
+    },
+  };
+
+  const $ = (id) => document.getElementById(id);
+
+  // --- language ---
+  const params = new URLSearchParams(location.search);
+  let sourcesOpen = false; // Sources block collapsed by default
+  let lang = params.get('lang') === 'zh' ? 'zh' : params.get('lang') === 'en' ? 'en' : (navigator.language || '').toLowerCase().startsWith('zh') ? 'zh' : 'en';
+  const str = () => COPY[lang];
+
+  function applyLang() {
+    document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+    document.title = str().brand;
+    document.querySelectorAll('[data-i18n]').forEach((el) => { const k = el.getAttribute('data-i18n'); if (str()[k]) el.textContent = str()[k]; });
+    document.querySelectorAll('.seg button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
+    if ($('btn-sources')) renderSources();
+    $('footer-latest').href = API_BASE + '/api/latest?lang=' + lang;
+    try { localStorage.setItem('td_lang', lang); } catch {}
+  }
+  try { const saved = localStorage.getItem('td_lang'); if (!params.get('lang') && (saved === 'en' || saved === 'zh')) lang = saved; } catch {}
+  document.querySelectorAll('.seg button').forEach((b) => b.addEventListener('click', () => { lang = b.dataset.lang; applyLang(); }));
+  applyLang();
+
+  // --- card tilt: follows the pointer, like a physical tile; off on touch and reduced motion ---
+  (() => {
+    const card = $('card');
+    const ok = matchMedia('(hover: hover) and (pointer: fine)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!ok) return;
+    const MAX = 5; // degrees
+    let raf = 0;
+    card.addEventListener('pointermove', (e) => {
+      const r = card.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width - 0.5;
+      const y = (e.clientY - r.top) / r.height - 0.5;
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        card.classList.add('tilting');
+        card.style.setProperty('--rx', (x * MAX * 2).toFixed(2) + 'deg');
+        card.style.setProperty('--ry', (-y * MAX * 2).toFixed(2) + 'deg');
+      });
+    });
+    card.addEventListener('pointerleave', () => {
+      cancelAnimationFrame(raf);
+      card.classList.remove('tilting');
+      card.style.setProperty('--rx', '0deg');
+      card.style.setProperty('--ry', '0deg');
+    });
+  })();
+
+  // --- sources toggle ---
+  function renderSources() {
+    $('sources-detail').hidden = !sourcesOpen;
+    $('btn-sources').setAttribute('aria-expanded', String(sourcesOpen));
+    $('btn-sources').textContent = sourcesOpen ? str().srcHide : str().srcShow;
+  }
+  $('btn-sources').addEventListener('click', () => { sourcesOpen = !sourcesOpen; renderSources(); });
+
+})();
+</script>
+</body>
+</html>
